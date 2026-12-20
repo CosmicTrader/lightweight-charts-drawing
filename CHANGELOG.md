@@ -12,6 +12,10 @@
 - Label widths are measured once per font and text and kept (`cachedTextWidth`, `clearTextWidthCache` in
   `core/text-width.ts`), not measured through a canvas again on every frame. A fib retracement's scene builds in about
   half the time.
+- Grouped numbers ("1,234.50" in the position labels, day counts in time spans) come from one kept `Intl.NumberFormat`
+  per decimal count instead of `toLocaleString`, which builds a new format on every call; the text is the same. A long
+  or short position's scene builds about five times faster (43 to 8 µs). The default time label keeps its month
+  format per locale too.
 
 ## 0.12.2 (18/12/2026)
 

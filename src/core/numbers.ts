@@ -34,10 +34,24 @@ export function getNumberFormat(): NumberFormat | undefined {
 
 const MINUS = "−";
 
+/** One English grouping format per decimal count: the same text as
+ *  `toLocaleString("en-US", …)`, which builds a new format on every call. */
+const groupedFormats = new Map<number, Intl.NumberFormat>();
+/** `n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })`, or with no `digits` `n.toLocaleString("en-US")`, from a kept format. */
+export function englishGrouped(n: number, digits?: number): string {
+  const key = digits ?? -1;
+  let f = groupedFormats.get(key);
+  if (!f) {
+    f = new Intl.NumberFormat("en-US", digits == null ? undefined : { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    groupedFormats.set(key, f);
+  }
+  return f.format(n);
+}
+
 /** English with the minus sign U+2212: "−1234.50", grouped "−1,234.50". */
 function englishNumber(value: number, digits: number, grouped: boolean): string {
   const a = Math.abs(value);
-  const t = grouped ? a.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits }) : a.toFixed(digits);
+  const t = grouped ? englishGrouped(a, digits) : a.toFixed(digits);
   return value < 0 ? `${MINUS}${t}` : t;
 }
 
