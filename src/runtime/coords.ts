@@ -163,15 +163,16 @@ export function makeCoords(
       }
     },
     formatTime: (t) => {
-      const f = chart.options().localization.timeFormatter;
+      // Read the chart options once per label.
+      const o = chart.options();
+      const f = o.localization.timeFormatter;
       if (f) return f(t);
       // No host formatter: a crosshair-like label, "29 Oct '25   13:30" (the
       // time only when the time scale shows it), in the chart locale, UTC.
       const sec = timeAsSec(t);
       if (sec == null) return String(t);
-      const o = chart.options();
       const d = new Date(sec * 1000);
-      const mon = new Intl.DateTimeFormat(o.localization.locale, { month: "short", timeZone: "UTC" }).format(d);
+      const mon = monthFormat(o.localization.locale).format(d);
       const date = `${d.getUTCDate()} ${mon} '${String(d.getUTCFullYear() % 100).padStart(2, "0")}`;
       if (!o.timeScale.timeVisible) return date;
       const two = (n: number) => String(n).padStart(2, "0");
@@ -184,6 +185,17 @@ export function makeCoords(
       return { height: chart.timeScale().height(), width: chart.timeScale().width(), fontSize: l.fontSize, fontFamily: l.fontFamily };
     },
   };
+}
+
+/** The short month name format of a locale, kept (building one per label is slow). */
+const monthFormats = new Map<string, Intl.DateTimeFormat>();
+function monthFormat(locale: string): Intl.DateTimeFormat {
+  let f = monthFormats.get(locale);
+  if (!f) {
+    f = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" });
+    monthFormats.set(locale, f);
+  }
+  return f;
 }
 
 function timeAsSec(t: Time): number | null {

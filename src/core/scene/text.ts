@@ -9,7 +9,7 @@ import type { DrawingStyle } from "../types";
 import { measureTextStyled, type textLayout } from "../kinds/text-layout";
 import type { SceneItem } from "./types";
 import { cachedTextWidth } from "../text-width";
-import { getNumberFormat, groupedText, signedText, volumeText } from "../numbers";
+import { englishGrouped, getNumberFormat, groupedText, signedText, volumeText } from "../numbers";
 
 let measureCtx: CanvasRenderingContext2D | null = null;
 let bodyFont: string | null = null;
@@ -76,7 +76,7 @@ export function timeSpanText(seconds: number): string {
   const shown = ([[dd, "d"], [hh, "h"], [mm, "m"], [t, "s"]] as const).filter(([n]) => n);
   // A host number format writes the numbers, the first one carrying the sign.
   if (getNumberFormat()) return shown.map(([n, u], i) => `${groupedText(neg && i === 0 ? -n : n, 0)}${u}`).join(" ");
-  const out = shown.map(([n, u]) => `${u === "d" ? n.toLocaleString("en-US") : n}${u}`).join(" ");
+  const out = shown.map(([n, u]) => `${u === "d" ? englishGrouped(n) : n}${u}`).join(" ");
   return neg ? `-${out}` : out;
 }
 
