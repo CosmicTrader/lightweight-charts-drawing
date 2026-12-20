@@ -1,0 +1,19 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>lightweight-charts-drawing: per-frame benchmark</title>
+    <style>
+      body { margin: 0; font: 12px sans-serif; background: #fff; }
+      #chart { width: 1600px; height: 900px; }
+      #paint { display: none; }
+      pre { padding: 8px; }
+    </style>
+  </head>
+  <body>
+    <div id="chart"></div>
+    <canvas id="paint" width="1600" height="900"></canvas>
+    <pre id="result">running…</pre>
+    <script type="module" src="./bench.ts"></script>
+  </body>
+</html>
