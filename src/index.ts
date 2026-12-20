@@ -36,6 +36,7 @@ export { parseDrawings, migrateDrawing } from "./core/serialize";
 // ============ Scenes and hit tests (hosts drawing their own way) ============
 export { sceneOf, sceneLockedAnchors, type SceneContext } from "./core/scene";
 export { mayReach, BOUNDED_KINDS, LABEL_MARGIN, type ScreenRect } from "./core/cull";
+export { cachedTextWidth, clearTextWidthCache } from "./core/text-width";
 export { fibLevelAt } from "./core/scene/fib";
 export type { Scene, SceneItem, Paint, Shadow } from "./core/scene/types";
 export { hitTestKind, pickTopmostHit } from "./core/kinds/hit-tests";

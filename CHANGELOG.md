@@ -9,6 +9,9 @@
   points are ever skipped, with room for labels, text and levels past 1; lines across the pane, fans, cycles, data
   tools, and anything extended or anchored are always drawn. With 1,000 drawings spread over 10,000 bars a frame went
   from about 18 ms to 2 ms (`bench/`).
+- Label widths are measured once per font and text and kept (`cachedTextWidth`, `clearTextWidthCache` in
+  `core/text-width.ts`), not measured through a canvas again on every frame. A fib retracement's scene builds in about
+  half the time.
 
 ## 0.12.2 (18/12/2026)
 

@@ -3,6 +3,7 @@
  * (a canvas 2D context measures the text).
  */
 import type { Pt } from "../_shared";
+import { cachedTextWidth } from "../text-width";
 
 let ctx: CanvasRenderingContext2D | null = null;
 let bodyFontFamily: string | null = null;
@@ -11,8 +12,12 @@ export function measureTextStyled(text: string, fontSize: number, bold: boolean,
   if (!ctx) ctx = document.createElement("canvas").getContext("2d");
   if (!ctx) return text.length * fontSize * 0.6;
   bodyFontFamily ??= getComputedStyle(document.body).fontFamily;
-  ctx.font = `${italic ? "italic " : ""}${bold ? "bold " : ""}${fontSize}px ${bodyFontFamily}`;
-  return ctx.measureText(text).width;
+  const font = `${italic ? "italic " : ""}${bold ? "bold " : ""}${fontSize}px ${bodyFontFamily}`;
+  const c = ctx;
+  return cachedTextWidth(font, text, () => {
+    c.font = font;
+    return c.measureText(text).width;
+  });
 }
 
 /** Text box layout: box = widest line + left and right padding (rounded,

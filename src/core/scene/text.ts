@@ -8,6 +8,7 @@ import type { Pt } from "../_shared";
 import type { DrawingStyle } from "../types";
 import { measureTextStyled, type textLayout } from "../kinds/text-layout";
 import type { SceneItem } from "./types";
+import { cachedTextWidth } from "../text-width";
 import { getNumberFormat, groupedText, signedText, volumeText } from "../numbers";
 
 let measureCtx: CanvasRenderingContext2D | null = null;
@@ -21,23 +22,32 @@ export function measureText(text: string, fontSize: number): number {
   const c = ctx2d();
   if (!c) return text.length * fontSize * 0.6;
   bodyFont ??= getComputedStyle(document.body).fontFamily;
-  c.font = `${fontSize}px ${bodyFont}`;
-  return c.measureText(text).width;
+  const font = `${fontSize}px ${bodyFont}`;
+  return cachedTextWidth(font, text, () => {
+    c.font = font;
+    return c.measureText(text).width;
+  });
 }
 /** Width of `text` in the bold chart font. */
 export function measureTextBold(text: string, fontSize: number): number {
   const c = ctx2d();
   if (!c) return text.length * fontSize * 0.65;
   bodyFont ??= getComputedStyle(document.body).fontFamily;
-  c.font = `bold ${fontSize}px ${bodyFont}`;
-  return c.measureText(text).width;
+  const font = `bold ${fontSize}px ${bodyFont}`;
+  return cachedTextWidth(font, text, () => {
+    c.font = font;
+    return c.measureText(text).width;
+  });
 }
 /** Width of `text` in a given font family. */
 export function measureTextFont(text: string, fontSize: number, fontFamily: string): number {
   const c = ctx2d();
   if (!c) return text.length * fontSize * 0.6;
-  c.font = `${fontSize}px ${fontFamily}`;
-  return c.measureText(text).width;
+  const font = `${fontSize}px ${fontFamily}`;
+  return cachedTextWidth(font, text, () => {
+    c.font = font;
+    return c.measureText(text).width;
+  });
 }
 
 /** Signed number with the minus sign (U+2212); the host number format when
