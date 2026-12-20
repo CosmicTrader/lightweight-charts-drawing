@@ -31,6 +31,7 @@ import { buildNewDrawing, finishPlacement, SEGMENT_PREVIEW_KINDS, snapGannSquare
 import { lockAxisDelta, shiftPlacementPoint } from "../core/interact/shift";
 import { anchorCursor, applyDrag, type DragState } from "../core/interact/drag";
 import { toggleAnchored as toggleAnchoredDrawing } from "../core/interact/anchor";
+import { mayReach } from "../core/cull";
 import { makeCoords } from "./coords";
 import { drawScene } from "./scene-canvas";
 
@@ -465,6 +466,8 @@ export class DrawingManager {
       if (!pts) continue;
       const sel = this.selected.includes(d.id);
       const hov = this.hovered?.id === d.id && !d.locked;
+      // A drawing that cannot reach the pane is neither built nor painted (core/cull.ts).
+      if (!sel && !hov && !mayReach(d, pts, { x0: 0, y0: 0, x1: w, y1: h })) continue;
       // A drawing's anchors show on hover too; locked drawings and an armed
       // tool keep hover feedback off.
       const active = sel || (hov && !this.spec);
@@ -631,7 +634,11 @@ export class DrawingManager {
     const test = (tolerance?: number) => (d: Drawing): HitResult | null => {
       if (!this.shown(d)) return null;
       const pts = screenPoints(this.coords, d, { w, h });
-      return pts ? hitTestKind(d, pts, sp, w, h, this.coords, this.selected.includes(d.id), tolerance) : null;
+      if (!pts) return null;
+      // A drawing that cannot reach the pointer is not hit-tested (core/cull.ts); the box is wider than any slop.
+      const slop = Math.max(tolerance ?? 0, HIT_TOLERANCE) + 16;
+      if (!mayReach(d, pts, { x0: sp.x - slop, y0: sp.y - slop, x1: sp.x + slop, y1: sp.y + slop })) return null;
+      return hitTestKind(d, pts, sp, w, h, this.coords, this.selected.includes(d.id), tolerance);
     };
     const wide = touchLike ? this.opts.touchHitTolerance : undefined;
     let pick: { item: Drawing; hit: HitResult } | null = null;

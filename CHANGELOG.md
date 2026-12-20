@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Performance
+
+- Off-screen skip: a drawing that cannot reach the pane is neither built nor painted, and one that cannot reach the
+  pointer is not hit-tested (`mayReach`, `BOUNDED_KINDS` in `core/cull.ts`). Only kinds whose drawing stays near their
+  points are ever skipped, with room for labels, text and levels past 1; lines across the pane, fans, cycles, data
+  tools, and anything extended or anchored are always drawn. With 1,000 drawings spread over 10,000 bars a frame went
+  from about 18 ms to 2 ms (`bench/`).
+
 ## 0.12.2 (18/12/2026)
 
 ### Fixed
