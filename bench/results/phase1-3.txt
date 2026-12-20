@@ -1,0 +1,23 @@
+lightweight-charts-drawing 0.12.2, Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36
+10000 bars, window 220 bars, 1600x900, 60 frames (+10 warm-up); ms per frame, median / p95
+
+  100 history  shown    33  build 0.10 / 0.20  paint 0.00 / 0.20  frame 0.10 / 0.30  hover 0.10 / 0.20  ~10000 fps  text 0.00 ms (0 calls)
+ 1000 history  shown   291  build 1.20 / 1.80  paint 0.80 / 1.00  frame 2.00 / 2.70  hover 0.30 / 0.80  ~500 fps  text 0.00 ms (0 calls)
+ 5000 history  shown  1453  build 5.30 / 6.80  paint 3.60 / 5.50  frame 9.10 / 11.70  hover 0.20 / 1.80  ~110 fps  text 0.00 ms (0 calls)
+  100 visible  shown   100  build 0.70 / 0.80  paint 0.80 / 0.90  frame 1.40 / 1.80  hover 0.10 / 0.20  ~714 fps  text 0.00 ms (0 calls)
+ 1000 visible  shown  1000  build 4.60 / 6.90  paint 7.50 / 14.10  frame 12.20 / 18.80  hover 0.20 / 0.80  ~82 fps  text 0.00 ms (0 calls)
+ 5000 visible  shown  5000  build 25.90 / 31.50  paint 225.80 / 259.60  frame 252.20 / 286.00  hover 0.30 / 7.30  ~4 fps  text 0.00 ms (0 calls)
+
+Per tool (500 of one kind, all visible), median per drawing:
+trend-line        build    1.8 us  paint    0.8 us  text-measure    0.0 us per drawing
+ray               build    2.0 us  paint    0.8 us  text-measure    0.0 us per drawing
+horizontal-line   build    0.2 us  paint    0.6 us  text-measure    0.0 us per drawing
+rectangle         build    0.6 us  paint    1.0 us  text-measure    0.0 us per drawing
+fib-retracement   build   15.0 us  paint   68.6 us  text-measure    0.0 us per drawing
+parallel-channel  build    1.0 us  paint    3.6 us  text-measure    0.0 us per drawing
+text              build    0.6 us  paint    2.2 us  text-measure    0.0 us per drawing
+long-position     build   41.8 us  paint    6.6 us  text-measure    0.0 us per drawing
+arrow-mark-up     build    0.6 us  paint    1.2 us  text-measure    0.0 us per drawing
+price-label       build    2.4 us  paint    5.0 us  text-measure    0.0 us per drawing
+
+JSON [{"drawings":100,"layout":"history","shownScenes":33,"build":{"median":0.1,"p95":0.2},"paint":{"median":0,"p95":0.2},"frame":{"median":0.1,"p95":0.3},"hover":{"median":0.1,"p95":0.2},"fps":10000,"measureMsPerFrame":0,"measureCallsPerFrame":0,"panMoved":true},{"drawings":1000,"layout":"history","shownScenes":291,"build":{"median":1.2,"p95":1.8},"paint":{"median":0.8,"p95":1},"frame":{"median":2,"p95":2.7},"hover":{"median":0.3,"p95":0.8},"fps":500,"measureMsPerFrame":0,"measureCallsPerFrame":0,"panMoved":true},{"drawings":5000,"layout":"history","shownScenes":1453,"build":{"median":5.3,"p95":6.8},"paint":{"median":3.6,"p95":5.5},"frame":{"median":9.1,"p95":11.7},"hover":{"median":0.2,"p95":1.8},"fps":110,"measureMsPerFrame":0,"measureCallsPerFrame":0,"panMoved":true},{"drawings":100,"layout":"visible","shownScenes":100,"build":{"median":0.7,"p95":0.8},"paint":{"median":0.8,"p95":0.9},"frame":{"median":1.4,"p95":1.8},"hover":{"median":0.1,"p95":0.2},"fps":714,"measureMsPerFrame":0,"measureCallsPerFrame":0,"panMoved":true},{"drawings":1000,"layout":"visible","shownScenes":1000,"build":{"median":4.6,"p95":6.9},"paint":{"median":7.5,"p95":14.1},"frame":{"median":12.2,"p95":18.8},"hover":{"median":0.2,"p95":0.8},"fps":82,"measureMsPerFrame":0,"measureCallsPerFrame":0,"panMoved":true},{"drawings":5000,"layout":"visible","shownScenes":5000,"build":{"median":25.9,"p95":31.5},"paint":{"median":225.8,"p95":259.6},"frame":{"median":252.2,"p95":286},"hover":{"median":0.3,"p95":7.3},"fps":4,"measureMsPerFrame":0,"measureCallsPerFrame":0,"panMoved":true}]
