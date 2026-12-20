@@ -12,6 +12,12 @@ google-chrome --headless=new --disable-gpu --window-size=1600,1000 "http://127.0
 
 The page posts its result to the server, which writes `bench/results/<out>.txt` (stop headless Chrome once the file appears; it keeps running). `?quick` runs the 100 and 1,000 drawing cases only. A run takes about two minutes.
 
+More options: `?kinds=fib-retracement,long-position` runs only the per-tool rows of those kinds (about 15 seconds); `?strip=clip,text` paints the scenes without those item types, to see what a tool's paint time is spent on (the stripping itself is not timed).
+
+## Every tool's look: `look.html`
+
+`http://127.0.0.1:3100/look.html?out=<name>` draws one drawing of each of the 86 kinds in a grid (default style, a text on the text tools) and writes `bench/results/<name>.png`, plus `<name>.txt` with a hash of each tool's pixels painted alone. `&ref=<other>` compares against an earlier run: how many pixels of the grid differ, by cell, and which tools' own pixels changed. Run it before and after a change meant to keep every tool's look (a renderer speed-up, a tool moved onto shared building blocks): `every tool's own pixels unchanged` is the check. Both runs must be on the same machine and browser, since fonts and anti-aliasing differ between them.
+
 Frames are real: lightweight-charts applies a new visible range only when it paints (`setVisibleLogicalRange` does not move `timeToCoordinate` until the next paint, even after the first one), so each step sets the range, waits one animation frame, then times the drawing layer on the moved view. Headless Chrome's `--virtual-time-budget` cannot be used: it stops the page's clock while code runs, so every timing reads 0.
 
 ## What it does

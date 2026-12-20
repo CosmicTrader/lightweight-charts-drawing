@@ -15,10 +15,12 @@
  * Frames are real: the chart applies a pan only when it paints, so each step
  * waits for that paint. The page posts its result to the bench server, which
  * writes bench/results/<out>.txt (bench/README.md). `?quick` runs the 100 and
- * 1,000 cases only; `?out=<name>` names the result file.
+ * 1,000 cases only; `?out=<name>` names the result file; `?kinds=a,b` runs
+ * only the per-tool rows of those kinds; `?strip=clip,text` paints the scenes
+ * without those item types (to see what a tool's paint time is spent on).
  */
 import { CandlestickSeries, createChart, type IChartApi, type ISeriesApi, type Time } from "lightweight-charts";
-import { DrawingManager, drawScene, VERSION, type DrawingKind } from "../src";
+import { DrawingManager, drawScene, VERSION, type DrawingKind, type SceneItem } from "../src";
 
 // Time spent measuring label text (scene/text.ts measures through a 2D canvas context).
 let measureMs = 0;
@@ -35,6 +37,16 @@ CanvasRenderingContext2D.prototype.measureText = function (this: CanvasRendering
   }
   return m;
 };
+
+const PARAMS = new URLSearchParams(location.search);
+/** Item types left out of the paint (`?strip=`); a stripped clip also drops every item's clip reference. */
+const STRIP = new Set((PARAMS.get("strip") ?? "").split(",").filter(Boolean));
+function stripped(items: SceneItem[]): SceneItem[] {
+  if (!STRIP.size) return items;
+  return items
+    .filter((it) => !STRIP.has(it.t))
+    .map((it) => (it.t === "group" ? { ...it, items: stripped(it.items) } : STRIP.has("clip") && "clip" in it && it.clip ? { ...it, clip: undefined } : it));
+}
 
 const BARS = 10_000;
 const WINDOW = 220;
@@ -169,7 +181,10 @@ async function runCase(chart: IChartApi, series: ISeriesApi<"Candlestick">, bars
     else if (x !== firstX) panMoved = true;
     timing = true;
     const t0 = performance.now();
-    const scenes = dm.scenes(W, H);
+    const built = dm.scenes(W, H);
+    const tb = performance.now();
+    // Stripping (`?strip=`) is not timed: build ends before it, paint starts after it.
+    const scenes = STRIP.size ? built.map((s) => ({ ...s, scene: stripped(s.scene) })) : built;
     const t1 = performance.now();
     ctx.clearRect(0, 0, W, H);
     ctx.save();
@@ -180,9 +195,9 @@ async function runCase(chart: IChartApi, series: ISeriesApi<"Candlestick">, bars
     hit({ x: 200 + ((f * 97) % 1200), y: 150 + ((f * 61) % 600) }, false, false);
     const t3 = performance.now();
     if (f >= WARMUP) {
-      build.push(t1 - t0);
+      build.push(tb - t0);
       paint.push(t2 - t1);
-      frame.push(t2 - t0);
+      frame.push(tb - t0 + (t2 - t1));
       hover.push(t3 - t2);
       shown = Math.max(shown, scenes.length);
     }
@@ -207,7 +222,8 @@ async function runCase(chart: IChartApi, series: ISeriesApi<"Candlestick">, bars
 /** Cost per drawing of each tool: 500 of one kind, all visible, build + paint per frame divided by 500. */
 async function perKind(chart: IChartApi, series: ISeriesApi<"Candlestick">, bars: Bar[]): Promise<string[]> {
   const out: string[] = [];
-  for (const [kind] of MIX) {
+  const only = PARAMS.get("kinds")?.split(",") as DrawingKind[] | undefined;
+  for (const kind of only ?? MIX.map(([k]) => k)) {
     const save = KINDS.splice(0, KINDS.length, kind);
     const r = await runCase(chart, series, bars, 500, "visible");
     KINDS.splice(0, KINDS.length, ...save);
@@ -224,13 +240,13 @@ async function main(): Promise<void> {
   const bars = makeBars();
   series.setData(bars);
   await nextFrame();
-  const q = new URLSearchParams(location.search);
-  const quick = new URLSearchParams(location.search).has("quick");
-  const counts = quick ? [100, 1000] : [100, 1000, 5000];
+  const q = PARAMS;
+  const quick = q.has("quick");
+  const counts = q.has("kinds") ? [] : quick ? [100, 1000] : [100, 1000, 5000];
   const results: CaseResult[] = [];
   for (const layout of ["history", "visible"] as const) for (const n of counts) results.push(await runCase(chart, series, bars, n, layout));
   const kinds = quick ? [] : await perKind(chart, series, bars);
-  const head = `lightweight-charts-drawing ${VERSION}, ${navigator.userAgent}\n${BARS} bars, window ${WINDOW} bars, ${W}x${H}, ${FRAMES} frames (+${WARMUP} warm-up); ms per frame, median / p95\n\n`;
+  const head = `${STRIP.size ? `paint without: ${[...STRIP].join(", ")}\n` : ""}lightweight-charts-drawing ${VERSION}, ${navigator.userAgent}\n${BARS} bars, window ${WINDOW} bars, ${W}x${H}, ${FRAMES} frames (+${WARMUP} warm-up); ms per frame, median / p95\n\n`;
   const rows = results.map(
     (r) =>
       `${String(r.drawings).padStart(5)} ${r.layout.padEnd(8)} shown ${String(r.shownScenes).padStart(5)}  build ${r.build.median.toFixed(2)} / ${r.build.p95.toFixed(2)}  paint ${r.paint.median.toFixed(2)} / ${r.paint.p95.toFixed(2)}  frame ${r.frame.median.toFixed(2)} / ${r.frame.p95.toFixed(2)}  hover ${r.hover.median.toFixed(2)} / ${r.hover.p95.toFixed(2)}  ~${r.fps} fps  text ${r.measureMsPerFrame.toFixed(2)} ms (${r.measureCallsPerFrame} calls)${r.panMoved ? "" : "  PAN DID NOT MOVE"}`,
