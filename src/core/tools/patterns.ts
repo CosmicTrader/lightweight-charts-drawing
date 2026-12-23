@@ -10,7 +10,7 @@ import { background, filled, inRect, polylineHit } from "../kinds/hit-helpers";
 import { sceneLabeledPolyline } from "../scene/patterns";
 import type { Drawing } from "../types";
 import type { HitContext, ToolDefinition } from "./definition";
-import { afterAnchors, BODY, legs, onLines } from "./press";
+import { afterAnchors, BODY, legs, onLines, orDrawn } from "./press";
 
 const scene: ToolDefinition["scene"] = (d, pts, { coords, selected }) => sceneLabeledPolyline(d, pts, selected, d.style, coords);
 
@@ -52,17 +52,17 @@ export const PATTERN_TOOLS = {
     // background @ transparency 85, white labels.
     spec: { kind: "abcd-pattern", pointCount: 4, preview: "line", isBbox: false, defaults: { color: MINTY, width: 2, textColor: "#ffffff", fontSize: 12 } },
     scene,
-    hit: afterAnchors(outlineHit),
+    hit: orDrawn(afterAnchors(outlineHit), scene),
   },
   "xabcd-pattern": {
     spec: { kind: "xabcd-pattern", pointCount: 5, preview: "line", isBbox: false, defaults: { color: BLUE, width: 2, textColor: "#ffffff", backgroundColor: BLUE, fillBackground: true, transparency: 85, fontSize: 12 } },
     scene,
-    hit: afterAnchors(trianglesHit),
+    hit: orDrawn(afterAnchors(trianglesHit), scene),
   },
   "cypher-pattern": {
     spec: { kind: "cypher-pattern", pointCount: 5, preview: "line", isBbox: false, defaults: { color: BLUE, width: 2, textColor: "#ffffff", backgroundColor: BLUE, fillBackground: true, transparency: 85, fontSize: 12 } },
     scene,
-    hit: afterAnchors(trianglesHit),
+    hit: orDrawn(afterAnchors(trianglesHit), scene),
   },
   "head-and-shoulders": {
     spec: { kind: "head-and-shoulders", pointCount: 7, preview: "line", isBbox: false, defaults: { color: MINTY, width: 2, textColor: "#ffffff", fontSize: 12, fillBackground: true, backgroundColor: MINTY, transparency: 85 } },
@@ -77,7 +77,7 @@ export const PATTERN_TOOLS = {
   "three-drives-pattern": {
     spec: { kind: "three-drives-pattern", pointCount: 7, preview: "line", isBbox: false, defaults: { color: DEEP_PURPLE, width: 2, textColor: "#ffffff", fontSize: 12 } },
     scene,
-    hit: afterAnchors(outlineHit),
+    hit: orDrawn(afterAnchors(outlineHit), scene),
   },
   "elliott-impulse": {
     spec: { kind: "elliott-impulse", pointCount: 6, preview: "line", isBbox: false, defaults: { color: "#3d85c6", width: 2 } },
@@ -120,11 +120,11 @@ export const PATTERN_TOOLS = {
     // cyan at transparency 80), no line ends.
     spec: { kind: "brush", pointCount: 2, preview: "line", isBbox: false, freehand: true, defaults: { color: SKY, width: 2, fillBackground: false, backgroundColor: SKY, transparency: 80, leftEnd: 0, rightEnd: 0 } },
     scene,
-    hit: strokeHit,
+    hit: orDrawn(strokeHit, scene),
   },
   highlighter: {
     spec: { kind: "highlighter", pointCount: 2, preview: "line", isBbox: false, freehand: true, defaults: { color: "#f23645", width: 20 } },
     scene,
-    hit: strokeHit,
+    hit: orDrawn(strokeHit, scene),
   },
 } satisfies Record<string, ToolDefinition>;

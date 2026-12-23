@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Fixed
+
+- What a tool draws can be grabbed: the dashed connecting lines of the ABCD, XABCD, cypher and three drives patterns,
+  the whole body of the arrow marker, and brush and highlighter strokes on their smoothed line. A press there went
+  through to the chart.
+
 ### Internal
 
 - One definition per tool (`core/tools/`): its spec, its scene and its hit test in one object, found by its kind. The

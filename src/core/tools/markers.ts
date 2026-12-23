@@ -12,7 +12,9 @@ import { priceLabelLayout, priceLabelText } from "../kinds/text-tools";
 import { sceneArrowMark, sceneArrowMarker, sceneBarsPattern, sceneFlagMark, sceneFontIcon, sceneGhostFeed, scenePriceLabel } from "../scene/markers";
 import type { Drawing } from "../types";
 import type { HitContext, ToolDefinition } from "./definition";
-import { afterAnchors, BODY, legs, onLines } from "./press";
+import { afterAnchors, BODY, legs, onLines, orDrawn } from "./press";
+
+const arrowMarkerScene: ToolDefinition["scene"] = (d, pts, { selected }) => sceneArrowMarker(pts, selected, d.style);
 
 /** Arrow mark: its box, 19.5 px wide and 22 px along the arrow from the tip, and its text. */
 const arrowMarkHit = (dir: Parameters<typeof arrowMarkBounds>[0]) => (d: Drawing, [tip]: Pt[], cursor: Pt): HitResult | null => {
@@ -57,8 +59,8 @@ export const MARKER_TOOLS = {
   "arrow-marker": {
     // Factory: blue (#1e53e5) body + text, 16px bold.
     spec: { kind: "arrow-marker", pointCount: 2, preview: "line", isBbox: false, defaults: { color: "#1e53e5", width: 2, textColor: "#1e53e5", fontSize: 16, bold: true } },
-    scene: (d, pts, { selected }) => sceneArrowMarker(pts, selected, d.style),
-    hit: (d, pts, cursor) => lineHit(pts, cursor, strokeTolerance(d.style)),
+    scene: arrowMarkerScene,
+    hit: orDrawn((d, pts, cursor) => lineHit(pts, cursor, strokeTolerance(d.style)), arrowMarkerScene, true),
   },
   "arrow-mark-up": {
     // Arrow marks: the arrow colour is also the text colour, font 14 (green
