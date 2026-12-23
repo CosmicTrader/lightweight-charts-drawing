@@ -11,8 +11,8 @@ import { labelOrDefault, labelPart, type DrawingLabel } from "../labels";
 import { percentText, shortText } from "../numbers";
 import type { Drawing, DrawingStyle } from "../types";
 import { textLayout } from "../kinds/text-layout";
-import type { Scene, SceneItem } from "./types";
-import { channelLabelCutPoly, measureText, signedFixed, spanSeconds, textCrossesLine, textLayoutItems, timeSpanText } from "./text";
+import type { SceneItem } from "./types";
+import { channelLabelCutPoly, measureText, signedFixed, spanSeconds, textCrossesLine, timeSpanText } from "./text";
 
 /** Square (one-axis) anchor indices per tool. */
 export const SQUARE_ANCHORS = {
@@ -227,7 +227,7 @@ export function trendLabelCutPoly(a: Pt, b: Pt, s: DrawingStyle): Pt[] | null {
 }
 
 /** A cut-out clip item + its name, or none (no polygon). */
-function cutOf(name: string, poly: Pt[] | null): { items: SceneItem[]; clip: string | undefined } {
+export function cutOf(name: string, poly: Pt[] | null): { items: SceneItem[]; clip: string | undefined } {
   return poly && poly.length ? { items: [{ t: "clip", name, polys: [poly] }], clip: name } : { items: [], clip: undefined };
 }
 
@@ -265,91 +265,6 @@ export function hRayTextLayout(a: Pt, pw: number, s: DrawingStyle) {
 }
 
 /** Middle cut of a line label. */
-function lineLabelCutPoly(l: ReturnType<typeof textLayout> | null, vert: string): Pt[] | null {
+export function lineLabelCutPoly(l: ReturnType<typeof textLayout> | null, vert: string): Pt[] | null {
   return l && vert === "middle" && textCrossesLine(l.lines) ? l.poly : null;
-}
-
-const hit = (a: Pt, b: Pt): SceneItem => ({ t: "hit", a, b, width: 12 });
-
-export function sceneHorizontalLine(pts: Pt[], selected: boolean, w: number, s: DrawingStyle): Scene {
-  const a = pts[0];
-  const label = hLineTextLayout(a.y, w, s);
-  const cut = cutOf("cut", lineLabelCutPoly(label, s.vertLabelsAlign ?? "middle"));
-  return [
-    hit({ x: 0, y: a.y }, { x: w, y: a.y }),
-    ...cut.items,
-    { t: "line", a: { x: 0, y: a.y }, b: { x: w, y: a.y }, stroke: s.color, strokeWidth: s.width, dash: dashFor(s), clip: cut.clip },
-    ...(label ? [textLayoutItems(label, s.textColor ?? s.color, s.bold, s.italic)] : []),
-    // Horizontal line: the anchor sits at 90% of the pane width.
-    ...(selected ? [{ t: "anchors" as const, pts: [{ x: 0.9 * w, y: a.y }], squares: SQUARE_ANCHORS.single }] : []),
-  ];
-}
-
-export function sceneVerticalLine(pts: Pt[], selected: boolean, h: number, s: DrawingStyle): Scene {
-  const a = pts[0];
-  // Vertical line, vertical orientation (factory): the text box is turned
-  // −90° (reads bottom to top) around a point on the line at the pane height
-  // (Top), half height (Middle) or 0 (Bottom); box horizontal align Left /
-  // Center / Right for Top / Middle / Bottom, vertical align Bottom / Middle /
-  // Top for Left / Center / Right. Factory 14px, centre / middle; Middle cuts
-  // the line.
-  const vert = s.vertLabelsAlign ?? "middle";
-  const horz = s.horzLabelsAlign ?? "center";
-  const horizontal = s.textOrientation === "horizontal";
-  const y = vert === "top" ? h : vert === "middle" ? h / 2 : 0;
-  // Horizontal orientation: the box is not turned, 5px from the line
-  // (Left = box left of the line, Right = right of it), Top = above the
-  // pane bottom, Bottom = below the pane top; the line is cut behind any
-  // text.
-  const label = !s.text
-    ? null
-    : horizontal
-      ? textLayout({
-          x: a.x, y, text: s.text, fs: s.fontSize ?? 14, bold: s.bold, italic: s.italic,
-          horz: horz === "left" ? "right" : horz === "right" ? "left" : "center",
-          vert: vert === "top" ? "bottom" : vert === "bottom" ? "top" : "middle",
-          offsetX: 5,
-        })
-      : textLayout({
-          x: a.x, y, text: s.text, fs: s.fontSize ?? 14, bold: s.bold, italic: s.italic,
-          horz: vert === "top" ? "left" : vert === "middle" ? "center" : "right",
-          vert: horz === "left" ? "bottom" : horz === "right" ? "top" : "middle",
-          angle: -Math.PI / 2,
-        });
-  // Label cut: horizontal = any text; vertical = the Vertical setting (not
-  // the turned box).
-  const cut = cutOf("cut", horizontal ? (label && s.text?.trim() ? label.poly : null) : lineLabelCutPoly(label, vert));
-  return [
-    hit({ x: a.x, y: 0 }, { x: a.x, y: h }),
-    ...cut.items,
-    { t: "line", a: { x: a.x, y: 0 }, b: { x: a.x, y: h }, stroke: s.color, strokeWidth: s.width, dash: dashFor(s), clip: cut.clip },
-    ...(label ? [textLayoutItems(label, s.textColor ?? s.color, s.bold, s.italic)] : []),
-    // Vertical line: the anchor sits at 90% of the pane height.
-    ...(selected ? [{ t: "anchors" as const, pts: [{ x: a.x, y: 0.9 * h }], squares: SQUARE_ANCHORS.single }] : []),
-  ];
-}
-
-export function sceneCrossLine(pts: Pt[], selected: boolean, w: number, h: number, s: DrawingStyle): Scene {
-  const a = pts[0];
-  const dash = dashFor(s);
-  return [
-    hit({ x: 0, y: a.y }, { x: w, y: a.y }),
-    hit({ x: a.x, y: 0 }, { x: a.x, y: h }),
-    { t: "line", a: { x: 0, y: a.y }, b: { x: w, y: a.y }, stroke: s.color, strokeWidth: s.width, dash },
-    { t: "line", a: { x: a.x, y: 0 }, b: { x: a.x, y: h }, stroke: s.color, strokeWidth: s.width, dash },
-    ...(selected ? [{ t: "anchors" as const, pts: [a] }] : []),
-  ];
-}
-
-export function sceneHorizontalRay(pts: Pt[], selected: boolean, w: number, s: DrawingStyle): Scene {
-  const a = pts[0];
-  const label = hRayTextLayout(a, w, s);
-  const cut = cutOf("cut", lineLabelCutPoly(label, s.vertLabelsAlign ?? "top"));
-  return [
-    hit(a, { x: w, y: a.y }),
-    ...cut.items,
-    { t: "line", a, b: { x: w, y: a.y }, stroke: s.color, strokeWidth: s.width, dash: dashFor(s), clip: cut.clip },
-    ...(label ? [textLayoutItems(label, s.textColor ?? s.color, s.bold, s.italic)] : []),
-    ...(selected ? [{ t: "anchors" as const, pts: [a] }] : []),
-  ];
 }

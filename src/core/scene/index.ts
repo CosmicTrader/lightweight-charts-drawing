@@ -10,17 +10,12 @@ import type { Drawing } from "../types";
 import type { TableUi } from "../kinds/table";
 import { toolOf } from "../tools";
 import type { Scene, SceneItem } from "./types";
-import { sceneCrossLine, sceneHorizontalLine, sceneHorizontalRay, sceneVerticalLine } from "./lines";
 import { sceneDisjointChannel, sceneFlatTopBottom, sceneParallelChannel } from "./channels";
 import {
   sceneFib, sceneFibChannel, sceneFibCircles, sceneFibExtension, sceneFibSpeedArcs, sceneFibSpeedFan, sceneFibSpiral, sceneFibTimeZone, sceneFibWedge,
   scenePitchfan, sceneTrendBasedFibTime,
 } from "./fib";
 import { sceneGannBox, sceneGannFan, sceneGannSquare, scenePitchfork } from "./gann";
-import {
-  sceneArc, sceneCircle, sceneCurve, sceneCyclicLines, sceneDoubleCurve, sceneEllipse, sceneRectangle, sceneRotatedRectangle, sceneSector, sceneSineLine,
-  sceneTimeCycles, sceneTriangle,
-} from "./shapes";
 import { sceneLabeledPolyline } from "./patterns";
 import { sceneArrowMark, sceneArrowMarker, sceneBarsPattern, sceneFlagMark, sceneFontIcon, sceneGhostFeed, scenePriceLabel } from "./markers";
 import { sceneDateAndPriceRange, sceneDateRange, scenePriceRange } from "./ranges";
@@ -57,14 +52,6 @@ function buildScene(d: Drawing, pts: Pt[], c: SceneContext): Scene {
   const tool = toolOf(d.kind);
   if (tool) return tool.scene(d, pts, { w, h, coords, selected, hovered });
   switch (d.kind) {
-    case "horizontal-line":
-      return sceneHorizontalLine(pts, selected, w, s);
-    case "vertical-line":
-      return sceneVerticalLine(pts, selected, h, s);
-    case "cross-line":
-      return sceneCrossLine(pts, selected, w, h, s);
-    case "horizontal-ray":
-      return sceneHorizontalRay(pts, selected, w, s);
     case "long-position":
       return scenePosition(d, pts, selected, "long", s, coords);
     case "short-position":
@@ -111,30 +98,6 @@ function buildScene(d: Drawing, pts: Pt[], c: SceneContext): Scene {
     case "gann-square-fixed":
     case "gann-square":
       return sceneGannSquare(d, pts, selected, s, coords);
-    case "rectangle":
-      return sceneRectangle(d, pts, selected, w, s, hovered);
-    case "rotated-rectangle":
-      return sceneRotatedRectangle(d, pts, selected, s);
-    case "circle":
-      return sceneCircle(d, pts, selected, s, hovered);
-    case "ellipse":
-      return sceneEllipse(d, pts, selected, s, hovered);
-    case "triangle":
-      return sceneTriangle(pts, selected, s, hovered);
-    case "arc":
-      return sceneArc(pts, selected, s);
-    case "curve":
-      return sceneCurve(pts, selected, s);
-    case "double-curve":
-      return sceneDoubleCurve(pts, selected, s);
-    case "sector":
-      return sceneSector(pts, selected, s);
-    case "cyclic-lines":
-      return sceneCyclicLines(pts, selected, w, h, s);
-    case "sine-line":
-      return sceneSineLine(pts, selected, w, s);
-    case "time-cycles":
-      return sceneTimeCycles(pts, selected, w, s);
     case "abcd-pattern":
     case "xabcd-pattern":
     case "cypher-pattern":

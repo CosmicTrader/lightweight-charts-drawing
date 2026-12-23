@@ -5,7 +5,7 @@
  */
 import { bboxCorners, dashFor, fillStyle, HIT_TOLERANCE, type Pt } from "../_shared";
 import type { Drawing, DrawingStyle } from "../types";
-import { arcSamples, bezierSamples, cubicSamples, rectEdgeMidpoints, sineSamples } from "../kinds/hit-tests";
+import { arcSamples, bezierSamples, cubicSamples, rectEdgeMidpoints, sineSamples } from "../kinds/samples";
 import { rectangleTextLayout } from "../kinds/rectangle-text";
 import { rotatedRectCorners } from "../rotated-rect";
 import type { Scene, SceneItem } from "./types";
