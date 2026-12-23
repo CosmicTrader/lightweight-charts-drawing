@@ -23,6 +23,8 @@
   per decimal count instead of `toLocaleString`, which builds a new format on every call; the text is the same. A long
   or short position's scene builds about five times faster (43 to 8 µs). The default time label keeps its month
   format per locale too.
+- The date range, the regression trend, the anchored VWAP and the volume profiles find the bars of their span by halving
+  instead of reading every loaded bar on each frame.
 
 ## 0.12.2 (18/12/2026)
 
