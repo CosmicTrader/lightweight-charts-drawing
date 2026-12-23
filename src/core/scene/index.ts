@@ -10,8 +10,6 @@ import type { Drawing } from "../types";
 import type { TableUi } from "../kinds/table";
 import { toolOf } from "../tools";
 import type { Scene, SceneItem } from "./types";
-import { scenePitchfan } from "./fib";
-import { sceneGannBox, sceneGannFan, sceneGannSquare, scenePitchfork } from "./gann";
 import { sceneLabeledPolyline } from "./patterns";
 import { sceneArrowMark, sceneArrowMarker, sceneBarsPattern, sceneFlagMark, sceneFontIcon, sceneGhostFeed, scenePriceLabel } from "./markers";
 import { sceneDateAndPriceRange, sceneDateRange, scenePriceRange } from "./ranges";
@@ -54,20 +52,6 @@ function buildScene(d: Drawing, pts: Pt[], c: SceneContext): Scene {
       return scenePosition(d, pts, selected, "short", s, coords);
     case "position-forecast":
       return sceneForecast(d, pts, selected, w, s, coords);
-    case "pitchfan":
-      return scenePitchfan(pts, selected, w, s);
-    case "pitchfork":
-    case "schiff-pitchfork":
-    case "modified-schiff-pitchfork":
-    case "inside-pitchfork":
-      return scenePitchfork(d.kind, pts, selected, w, s);
-    case "gann-fan":
-      return sceneGannFan(pts, selected, w, h, s);
-    case "gann-box":
-      return sceneGannBox(d, pts, selected, s, coords);
-    case "gann-square-fixed":
-    case "gann-square":
-      return sceneGannSquare(d, pts, selected, s, coords);
     case "abcd-pattern":
     case "xabcd-pattern":
     case "cypher-pattern":

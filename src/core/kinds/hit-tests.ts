@@ -24,18 +24,13 @@ import {
   type Pt,
 } from "../_shared";
 import { toolOf } from "../tools";
-import { background, filled, grabbedWhenSelected, inBand, inBox, inRect, inSpan, lineHit, lineTol, nearH, nearV, onEllipse, onOutline, polylineHit, rectangleHit } from "./hit-helpers";
+import { background, filled, grabbedWhenSelected, inBox, inRect, inSpan, lineHit, lineTol, nearH, nearV, onOutline, polylineHit, rectangleHit } from "./hit-helpers";
 import { glyphHitTest } from "./_glyph";
 import { elliottLabelLayout } from "./elliott";
 import type { Drawing } from "../types";
-import { GANN_ARC_DEFAULTS, GANN_FAN_DEFAULTS, GANN_FAN_LEVEL_DEFAULTS, GANN_LEVEL_DEFAULTS, PITCHFORK_LEVEL_DEFAULTS } from "../defaults";
 import type { Coords } from "../coords";
 import { withLabelContext } from "../labels";
 import { positionAnchors } from "./position";
-import { gannArcs, gannBox, gannFanLines, gannFrame, gannLevelLines } from "./gann-square";
-import { gannBoxGeom } from "./gann-box";
-import { gannFanDir } from "./gann-fan";
-import { pitchforkExtendRight, pitchforkGeom } from "./pitchfork";
 import { priceNoteLabel } from "./price-note";
 import { anchoredVpBox, fixedVpBox, forecastArcSamples, regressionScreenLines, vwapBandLine, vwapScreenSeries } from "./data-series";
 import { barsPatternGeometry } from "./bars-pattern";
@@ -101,59 +96,6 @@ function positionHit(drawing: Drawing, pts: Pt[], cursor: Pt, coords: Coords | n
   const tol = strokeTolerance(drawing.style);
   for (const y of [a.y, yTarget, yStop]) if (nearH(cursor, y, left, right, tol)) return { hit: "body" };
   return inSpan(cursor, left, yTarget, left + Math.max(8, right - left), yStop) ? background() : null;
-}
-
-function pitchforkHit(drawing: Drawing, pts: Pt[], cursor: Pt, width: number, height: number): HitResult | null {
-  const h = endpointHit(pts, cursor);
-  if (h) return h;
-  const g = pitchforkGeom(drawing.kind, pts);
-  if (!g) return null;
-  const s = drawing.style;
-  const far = (o: Pt) => pitchforkExtendRight(o, g.dir, width);
-  // `extendLines`: the median and the level lines also run back.
-  const big = (width + height) * 2;
-  const dl = Math.hypot(g.dir.x, g.dir.y) || 1;
-  const back = (o: Pt): Pt => (s.extendLines ? { x: o.x - (g.dir.x / dl) * big, y: o.y - (g.dir.y / dl) * big } : o);
-  const lines: [Pt, Pt][] = [
-    [back(g.pivot), far(g.pivot)],
-    [pts[1], pts[2]],
-  ];
-  const levels = (s.levels ?? PITCHFORK_LEVEL_DEFAULTS).filter((l) => l.visible);
-  for (const lvl of levels) {
-    for (const sign of [1, -1] as const) {
-      const o = { x: g.mid.x + g.half.x * lvl.coeff * sign, y: g.mid.y + g.half.y * lvl.coeff * sign };
-      lines.push([back(o), far(o)]);
-    }
-  }
-  for (const [a, b] of lines) {
-    if (distToSegment(cursor.x, cursor.y, a, b) <= hitTolerance()) return { hit: "body" };
-  }
-  // Background: the filled bands between the median and the outermost
-  // visible level on each side, forward from the p2-p3 segment (also
-  // backwards with extend lines).
-  if (s.fillBackground !== false && levels.length > 0) {
-    const kmax = Math.max(...levels.map((l) => l.coeff));
-    const b = { x: g.mid.x + g.dir.x, y: g.mid.y + g.dir.y };
-    if (inBand(cursor, g.mid, b, g.half, -kmax, kmax, !!s.extendLines, true)) return background();
-  }
-  return null;
-}
-
-/** Gann fan: every visible level ray is hit-testable (kinds/gann-fan
- *  gannFanDir, as drawn). */
-function gannFanHit(drawing: Drawing, pts: Pt[], cursor: Pt, width: number, height: number): HitResult | null {
-  const h = endpointHit(pts, cursor);
-  if (h) return h;
-  const [a, b] = pts;
-  const big = (width + height) * 2;
-  const levels = (drawing.style.levels ?? GANN_FAN_LEVEL_DEFAULTS).filter((l) => l.visible);
-  for (const lvl of levels) {
-    const v = gannFanDir(a, b, lvl.coeff);
-    const len = Math.hypot(v.x, v.y) || 1;
-    const e = { x: a.x + (v.x / len) * big, y: a.y + (v.y / len) * big };
-    if (distToSegment(cursor.x, cursor.y, a, e) <= hitTolerance()) return { hit: "body" };
-  }
-  return null;
 }
 
 /** Range tools (#40): the drawn lines are the body (price range: the two price
@@ -246,85 +188,7 @@ function arrowMarkHit(drawing: Drawing, pts: Pt[], cursor: Pt): HitResult | null
 
 /** Fib wedge: apex p1, edges interpolated by retracement ratio about the
  *  horizontal through p1. */
-/** Pitchfan: rays from p0 through the median point + mid ± half·coeff. */
-function pitchfanHit(drawing: Drawing, pts: Pt[], cursor: Pt, width: number): HitResult | null {
-  const h = endpointHit(pts, cursor);
-  if (h) return h;
-  const [p0, p1, p2] = pts;
-  if (!p2) return null;
-  const mid = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
-  const half = { x: (p2.x - p1.x) / 2, y: (p2.y - p1.y) / 2 };
-  const big = width * 4;
-  const targets: Pt[] = [mid];
-  const levels = (drawing.style.levels ?? PITCHFORK_LEVEL_DEFAULTS).filter((l) => l.visible);
-  for (const lvl of levels) {
-    targets.push({ x: mid.x + half.x * lvl.coeff, y: mid.y + half.y * lvl.coeff });
-    targets.push({ x: mid.x - half.x * lvl.coeff, y: mid.y - half.y * lvl.coeff });
-  }
-  for (const t of targets) {
-    const dx = t.x - p0.x, dy = t.y - p0.y;
-    const len = Math.hypot(dx, dy) || 1;
-    const e = { x: p0.x + (dx / len) * big, y: p0.y + (dy / len) * big };
-    if (distToSegment(cursor.x, cursor.y, p0, e) <= hitTolerance()) return { hit: "body" };
-  }
-  if (distToSegment(cursor.x, cursor.y, p1, p2) <= hitTolerance()) return { hit: "body" };
-  return null;
-}
-
 /** Gann squares: the anchors, then the box (levels / fans / arcs cover it). */
-/** Gann square / Gann square fixed (#40): the level grid, the fan lines and
- *  the arcs (inside the box) are the body; inside the outermost arc (the
- *  arc fills) is a background hit while the fill is on, so a mouse press
- *  between the lines pans the chart. */
-function gannSquareHit(drawing: Drawing, pts: Pt[], cursor: Pt): HitResult | null {
-  const h = endpointHit(pts, cursor);
-  if (h) return h;
-  const f = gannFrame(drawing, pts);
-  if (!f) return null;
-  const s = drawing.style;
-  for (const l of gannLevelLines(f, s.gannLevels ?? GANN_LEVEL_DEFAULTS)) {
-    const tol = lineTol(s, l.width);
-    if (nearV(cursor, l.x, f.start.y, f.end.y, tol) || nearH(cursor, l.y, f.start.x, f.end.x, tol)) return { hit: "body" };
-  }
-  for (const l of gannFanLines(f, s.gannFans ?? GANN_FAN_DEFAULTS)) {
-    if (distToSegment(cursor.x, cursor.y, l.from, l.to) <= lineTol(s, l.width)) return { hit: "body" };
-  }
-  // Arcs: quarter ellipses around the start, half-axes r by r*k, clipped to the box.
-  const b = gannBox(f);
-  const k = f.dx !== 0 ? Math.abs(f.dy / f.dx) : 1;
-  const dx = cursor.x - f.start.x;
-  const dy = cursor.y - f.start.y;
-  const arcs = gannArcs(f, s.gannArcs ?? GANN_ARC_DEFAULTS);
-  const inBoxNear = (tol: number) => cursor.x >= b.left - tol && cursor.x <= b.right + tol && cursor.y >= b.top - tol && cursor.y <= b.bottom + tol;
-  for (const a of arcs) {
-    const tol = lineTol(s, a.width);
-    if (inBoxNear(tol) && onEllipse(dx, dy, a.r, a.r * k, tol)) return { hit: "body" };
-  }
-  if (!filled(drawing) || arcs.length === 0 || !inBoxNear(0)) return null;
-  const r = Math.max(...arcs.map((a) => a.r));
-  return r > 0 && r * k > 0 && (dx / r) ** 2 + (dy / (r * k)) ** 2 <= 1 ? background() : null;
-}
-
-/** Gann box (#40): the price and time level lines and the fan lines are the
- *  body; between the outermost price levels (fill on) or time levels (time
- *  fill on) is a background hit, so a mouse press between the lines pans
- *  the chart. Anchors: the four corners. */
-function gannBoxHit(drawing: Drawing, pts: Pt[], cursor: Pt, coords: Coords | null): HitResult | null {
-  const h = endpointHit(bboxCorners(pts[0], pts[1]), cursor);
-  if (h) return h;
-  const s = drawing.style;
-  const g = gannBoxGeom(drawing, pts, coords);
-  const tol = strokeTolerance(s);
-  if (g.h.some((l) => nearH(cursor, l.y, g.left, g.right, tol))) return { hit: "body" };
-  if (g.v.some((l) => nearV(cursor, l.x, g.top, g.bottom, tol))) return { hit: "body" };
-  if (g.fanLines.some(([p, q]) => distToSegment(cursor.x, cursor.y, p, q) <= tol)) return { hit: "body" };
-  const ys = g.h.map((l) => l.y);
-  const xs = g.v.map((l) => l.x);
-  if (s.fillBackground !== false && ys.length >= 2 && inSpan(cursor, g.left, Math.min(...ys), g.right, Math.max(...ys))) return background();
-  if (s.fillVertBackground !== false && xs.length >= 2 && inSpan(cursor, Math.min(...xs), g.top, Math.max(...xs), g.bottom)) return background();
-  return null;
-}
-
 /** Pattern/Elliott family — the filled kinds also register a body hit anywhere
  *  inside the closed polygon. xabcd/cypher fill the two TRIANGLES (X-A-B and
  *  B-C-D), not the closed hull — hit-tested apart. */
@@ -559,15 +423,6 @@ function hitTestKindOf(
       return barsPatternHit(drawing, pts, cursor, coords, tol);
     case "ghost-feed":
       return ghostFeedHit(drawing, pts, cursor, coords);
-    case "gann-box":
-      return gannBoxHit(drawing, pts, cursor, coords);
-    case "gann-fan":
-      return gannFanHit(drawing, pts, cursor, width, height);
-    case "pitchfan":
-      return pitchfanHit(drawing, pts, cursor, width);
-    case "gann-square-fixed":
-    case "gann-square":
-      return gannSquareHit(drawing, pts, cursor);
     case "text": {
       // Text: the box; with word wrap (selected) the right-middle anchor
       // (index 1) sets the wrap width.
@@ -659,11 +514,6 @@ function hitTestKindOf(
     case "brush":
     case "highlighter":
       return freehandHit(pts, cursor, tol);
-    case "pitchfork":
-    case "schiff-pitchfork":
-    case "modified-schiff-pitchfork":
-    case "inside-pitchfork":
-      return pitchforkHit(drawing, pts, cursor, width, height);
     case "price-range":
       return grabbedWhenSelected(priceRangeHit(drawing, pts, cursor, width), selected);
     case "date-range":

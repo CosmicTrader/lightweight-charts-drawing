@@ -3,7 +3,7 @@
  * trend-based time, circles, speed resistance fan and arcs, spiral, wedge.
  * Their scenes are in scene/fib.ts.
  */
-import { distToSegment, endpointHit, hitTolerance, strokeTolerance, type HitResult, type Pt } from "../_shared";
+import { hitTolerance, strokeTolerance, type HitResult, type Pt } from "../_shared";
 import {
   FIB_CIRCLE_LEVEL_DEFAULTS, FIB_LEVEL_DEFAULTS, FIB_TIMEZONE_LEVEL_DEFAULTS, FIB_TREND_LINE_DEFAULT, FIB_WEDGE_LEVEL_DEFAULTS, GRAY, SKY,
   SPEED_ARC_LEVEL_DEFAULTS, SPEED_FAN_GRID_DEFAULT, SPEED_FAN_LEVEL_DEFAULTS, TREND_FIB_TIME_LEVEL_DEFAULTS, TREND_FIB_TIME_TREND_DEFAULT,
@@ -21,10 +21,7 @@ import { activeLevels, levelWidth } from "../scene/levels";
 import type { Drawing } from "../types";
 import type { HitContext, ToolDefinition } from "./definition";
 import { edgeEnds } from "./edge";
-
-type Line = readonly [Pt, Pt];
-const BODY: HitResult = { hit: "body" };
-const onLines = (lines: readonly Line[], cursor: Pt, tol: number) => lines.some(([a, b]) => distToSegment(cursor.x, cursor.y, a, b) <= tol);
+import { afterAnchors, BODY, onLines, type Line } from "./press";
 
 /** The trend line through the anchors, by its own width, while it is on. */
 function onTrendLine(d: Drawing, lines: readonly Line[], cursor: Pt): boolean {
@@ -35,8 +32,6 @@ function onTrendLine(d: Drawing, lines: readonly Line[], cursor: Pt): boolean {
 /** Retracement and extension: the level lines and the trend line; with the fill on, between the outermost levels is a
  *  background hit, so a press between the lines pans the chart. */
 function levelsHit(d: Drawing, pts: Pt[], cursor: Pt, { w, coords }: HitContext): HitResult | null {
-  const handle = endpointHit(pts, cursor);
-  if (handle) return handle;
   const s = d.style;
   const g = fibLevelGeom(d, pts, w, coords);
   if (!g) return null;
@@ -52,8 +47,6 @@ function levelsHit(d: Drawing, pts: Pt[], cursor: Pt, { w, coords }: HitContext)
 /** Channel: level k is the first line moved by k of the way to the third point; the band between the outermost levels
  *  is a background hit. */
 function channelHit(d: Drawing, pts: Pt[], cursor: Pt, { w, h }: HitContext): HitResult | null {
-  const handle = endpointHit(pts, cursor);
-  if (handle) return handle;
   const [a, b, c] = pts;
   const s = d.style;
   const tol = strokeTolerance(s);
@@ -76,8 +69,6 @@ const onVerticals = (lines: readonly { x: number; width?: number }[], cursor: Pt
 
 /** Time zone: a vertical line per level, in units of the bars between the points, and the line joining them. */
 function timeZoneHit(d: Drawing, pts: Pt[], cursor: Pt): HitResult | null {
-  const handle = endpointHit(pts, cursor);
-  if (handle) return handle;
   const [a, b] = pts;
   const tol = strokeTolerance(d.style);
   const lines = activeLevels(d.style, FIB_TIMEZONE_LEVEL_DEFAULTS).map((l) => ({ x: a.x + (b.x - a.x) * l.coeff, width: l.width }));
@@ -86,8 +77,6 @@ function timeZoneHit(d: Drawing, pts: Pt[], cursor: Pt): HitResult | null {
 
 /** Trend-based time: the trend lines and a vertical line per level. */
 function trendTimeHit(d: Drawing, pts: Pt[], cursor: Pt, { coords }: HitContext): HitResult | null {
-  const handle = endpointHit(pts, cursor);
-  if (handle) return handle;
   const [a, b, c] = pts;
   const tol = strokeTolerance(d.style);
   if (onLines(c ? [[a, b], [b, c]] : [[a, b]], cursor, tol)) return BODY;
@@ -98,8 +87,6 @@ function trendTimeHit(d: Drawing, pts: Pt[], cursor: Pt, { coords }: HitContext)
 /** Circles: the rings and the trend line; inside the outermost ring is a background hit. Saved before format 2: fixed
  *  rings around the first point, no fill. */
 function circlesHit(d: Drawing, pts: Pt[], cursor: Pt): HitResult | null {
-  const handle = endpointHit(pts, cursor);
-  if (handle) return handle;
   const s = d.style;
   const [a, b] = pts;
   if (d.fmt !== 2) {
@@ -123,8 +110,6 @@ function circlesHit(d: Drawing, pts: Pt[], cursor: Pt): HitResult | null {
 
 /** Speed resistance fan: the rays through every price and time level, and the box's edges. */
 function fanHit(d: Drawing, pts: Pt[], cursor: Pt, { w, coords }: HitContext): HitResult | null {
-  const handle = endpointHit(pts, cursor);
-  if (handle) return handle;
   const [a, b] = pts;
   const g = speedFanGeometry(d, pts, coords, SPEED_FAN_LEVEL_DEFAULTS);
   const size = Math.max(w, Math.abs(b.y - a.y) + Math.max(a.y, b.y));
@@ -137,8 +122,6 @@ function fanHit(d: Drawing, pts: Pt[], cursor: Pt, { w, coords }: HitContext): H
 
 /** Speed resistance arcs: half circles around the first point, on the second point's side of it. */
 function arcsHit(d: Drawing, pts: Pt[], cursor: Pt): HitResult | null {
-  const handle = endpointHit(pts, cursor);
-  if (handle) return handle;
   const [c, edge] = pts;
   const unit = Math.hypot(edge.x - c.x, edge.y - c.y);
   if (unit < 1e-6 || (cursor.y - c.y) * (edge.y >= c.y ? 1 : -1) < -hitTolerance()) return null;
@@ -156,8 +139,6 @@ function turn(angle: number): number {
 
 /** Wedge: its two edges, as long as the first, and the level arcs between them. */
 function wedgeHit(d: Drawing, pts: Pt[], cursor: Pt): HitResult | null {
-  const handle = endpointHit(pts, cursor);
-  if (handle) return handle;
   const [o, p, q] = pts;
   const len = Math.hypot(p.x - o.x, p.y - o.y);
   if (!q || len < 1e-6) return null;
@@ -175,42 +156,42 @@ export const FIB_TOOLS = {
   "fib-retracement": {
     spec: { kind: "fib-retracement", pointCount: 2, preview: "line", isBbox: false, hotkey: "Alt + F", defaults: { width: 2, levels: FIB_LEVEL_DEFAULTS, fillBackground: true, transparency: 80 } },
     scene: (d, pts, { w, coords, selected }) => sceneFib(d, pts, selected, w, d.style, coords),
-    hit: levelsHit,
+    hit: afterAnchors(levelsHit),
   },
   "trend-based-fib-extension": {
     spec: { kind: "trend-based-fib-extension", pointCount: 3, preview: "line", isBbox: false, defaults: { width: 2, levels: FIB_LEVEL_DEFAULTS, fillBackground: true, transparency: 80 } },
     scene: (d, pts, { w, coords, selected }) => sceneFibExtension(d, pts, selected, w, d.style, coords),
-    hit: levelsHit,
+    hit: afterAnchors(levelsHit),
   },
   "fib-channel": {
     spec: { kind: "fib-channel", pointCount: 3, preview: "line", isBbox: false, defaults: { width: 2, levels: FIB_LEVEL_DEFAULTS, fillBackground: true, transparency: 80, showPrices: true, showCoeffs: true, fibLevelsAsPercents: false, labelFontSize: 12, horzLabelsAlign: "left", vertLabelsAlign: "middle" } },
     scene: (d, pts, { w, h, coords, selected }) => sceneFibChannel(d, pts, selected, d.style, coords, w, h),
-    hit: channelHit,
+    hit: afterAnchors(channelHit),
   },
   "trend-based-fib-time": {
     spec: { kind: "trend-based-fib-time", pointCount: 3, preview: "line", isBbox: false, defaults: { width: 2, levels: TREND_FIB_TIME_LEVEL_DEFAULTS, fibTrendLine: TREND_FIB_TIME_TREND_DEFAULT, fillBackground: true, transparency: 80, showLabels: true, horzLabelsAlign: "right", vertLabelsAlign: "bottom" } },
     scene: (d, pts, { h, coords, selected }) => sceneTrendBasedFibTime(d, pts, selected, h, d.style, coords),
-    hit: trendTimeHit,
+    hit: afterAnchors(trendTimeHit),
   },
   "fib-time-zone": {
     spec: { kind: "fib-time-zone", pointCount: 2, preview: "line", isBbox: false, defaults: { width: 2, levels: FIB_TIMEZONE_LEVEL_DEFAULTS, fillBackground: false, transparency: 80, showLabels: true, horzLabelsAlign: "right", vertLabelsAlign: "bottom" } },
     scene: (d, pts, { h, selected }) => sceneFibTimeZone(pts, selected, h, d.style),
-    hit: timeZoneHit,
+    hit: afterAnchors(timeZoneHit),
   },
   "fib-circles": {
     spec: { kind: "fib-circles", pointCount: 2, preview: "line", isBbox: false, defaults: { color: GRAY, width: 2, levels: FIB_CIRCLE_LEVEL_DEFAULTS, fillBackground: true, transparency: 80 } },
     scene: (d, pts, { selected }) => sceneFibCircles(d, pts, selected, d.style),
-    hit: circlesHit,
+    hit: afterAnchors(circlesHit),
   },
   "fib-speed-resistance-fan": {
     spec: { kind: "fib-speed-resistance-fan", pointCount: 2, preview: "line", isBbox: false, defaults: { width: 2, levels: SPEED_FAN_LEVEL_DEFAULTS, vLevels: SPEED_FAN_LEVEL_DEFAULTS, fillBackground: true, transparency: 80, showLeftLabels: true, showRightLabels: true, showTopLabels: true, showBottomLabels: true, reverse: false, fanGrid: SPEED_FAN_GRID_DEFAULT } },
     scene: (d, pts, { w, h, coords, selected }) => sceneFibSpeedFan(d, pts, selected, w, h, d.style, coords),
-    hit: fanHit,
+    hit: afterAnchors(fanHit),
   },
   "fib-speed-resistance-arcs": {
     spec: { kind: "fib-speed-resistance-arcs", pointCount: 2, preview: "line", isBbox: false, defaults: { width: 2, levels: SPEED_ARC_LEVEL_DEFAULTS, fillBackground: true, transparency: 80 } },
     scene: (d, pts, { selected }) => sceneFibSpeedArcs(pts, selected, d.style),
-    hit: arcsHit,
+    hit: afterAnchors(arcsHit),
   },
   "fib-spiral": {
     spec: { kind: "fib-spiral", pointCount: 2, preview: "line", isBbox: false, defaults: { color: SKY, width: 2 } },
@@ -220,6 +201,6 @@ export const FIB_TOOLS = {
   "fib-wedge": {
     spec: { kind: "fib-wedge", pointCount: 3, preview: "line", isBbox: false, defaults: { width: 2, levels: FIB_WEDGE_LEVEL_DEFAULTS, fillBackground: true, transparency: 80 } },
     scene: (d, pts, { selected }) => sceneFibWedge(pts, selected, d.style),
-    hit: wedgeHit,
+    hit: afterAnchors(wedgeHit),
   },
 } satisfies Record<string, ToolDefinition>;

@@ -6,7 +6,7 @@
 
 - One definition per tool (`core/tools/`): its spec, its scene and its hit test in one object, starting with the
   lines (the two-point ones drawn by one `edge` block that the channels' lines use too), the shapes and
-  cycles, the channels and the Fibonacci tools. Looks and hits are unchanged.
+  cycles, the channels, the Fibonacci tools, the pitchforks and the Gann tools. Looks and hits are unchanged.
 
 ### Added
 

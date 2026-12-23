@@ -8,12 +8,12 @@
  */
 import { CHANNEL_TOOLS } from "./tools/channels";
 import { FIB_TOOLS } from "./tools/fib";
+import { GANN_TOOLS } from "./tools/gann";
 import { LINE_TOOLS } from "./tools/lines";
 import { PANE_LINE_TOOLS } from "./tools/pane-lines";
 import { SHAPE_TOOLS } from "./tools/shapes";
 import {
-  BLUE, DEEP_PURPLE, GANN_ARC_DEFAULTS, GANN_BOX_LEVEL_DEFAULTS, GANN_FAN_DEFAULTS, GANN_FAN_LEVEL_DEFAULTS, GANN_LEVEL_DEFAULTS,
-  GRAY, MINTY, ORANGE, PITCHFAN_LEVEL_DEFAULTS, PITCHFORK_LEVEL_DEFAULTS, REGRESSION_LINE_DEFAULTS, SKY, VWAP_BAND_DEFAULTS,
+  BLUE, DEEP_PURPLE, GRAY, MINTY, ORANGE, REGRESSION_LINE_DEFAULTS, SKY, VWAP_BAND_DEFAULTS,
 } from "./defaults";
 import { DEFAULT_STYLE, type DrawingKind, type DrawingStyle } from "./types";
 
@@ -80,10 +80,8 @@ export const OVERLAY_SPECS: Record<DrawingKind, OverlaySpec> = {
   // stop #F23645 / target #089981 at 80 transparency, price labels on.
   "long-position": { kind: "long-position", pointCount: 1, preview: "none", isBbox: false, defaults: { color: GRAY, width: 1, textColor: "#ffffff", fontSize: 12, stopColor: "#f23645", stopTransparency: 80, targetColor: "#089981", targetTransparency: 80, showPriceLabels: true, accountSize: 1000, riskPercent: 25, lotSize: 1, riskDisplayMode: "percents", leverage: 10000, qtyPrecision: "default" } },
   "short-position": { kind: "short-position", pointCount: 1, preview: "none", isBbox: false, defaults: { color: GRAY, width: 1, textColor: "#ffffff", fontSize: 12, stopColor: "#f23645", stopTransparency: 80, targetColor: "#089981", targetTransparency: 80, showPriceLabels: true, accountSize: 1000, riskPercent: 25, lotSize: 1, riskDisplayMode: "percents", leverage: 10000, qtyPrecision: "default" } },
-  "gann-fan": { kind: "gann-fan", pointCount: 2, preview: "line", isBbox: false, defaults: { width: 2, levels: GANN_FAN_LEVEL_DEFAULTS, fillBackground: true, transparency: 80 } },
-  // Factory: price and time levels alike, all four label sides on, both
-  // backgrounds on at 80, angles off (#9C9C9C).
-  "gann-box": { kind: "gann-box", pointCount: 2, preview: "rect", isBbox: true, defaults: { color: "rgba(21, 56, 153, 0.8)", width: 2, lineStyle: "solid", levels: GANN_BOX_LEVEL_DEFAULTS, vLevels: GANN_BOX_LEVEL_DEFAULTS, showLeftLabels: true, showRightLabels: true, showTopLabels: true, showBottomLabels: true, fillBackground: true, transparency: 80, fillVertBackground: true, vertTransparency: 80, fans: { visible: false, color: "#9C9C9C" }, reverse: false } },
+  "gann-fan": GANN_TOOLS["gann-fan"].spec,
+  "gann-box": GANN_TOOLS["gann-box"].spec,
   // Factory: fills default OFF (unlike the retracement family).
   // Fib time zone labels: on, right / bottom.
   "fib-time-zone": FIB_TOOLS["fib-time-zone"].spec,
@@ -95,11 +93,11 @@ export const OVERLAY_SPECS: Record<DrawingKind, OverlaySpec> = {
   // Trend-based fib time (3 clicks), Gann square fixed / Gann square (2
   // clicks), Sector = projection (3 clicks, wedge model, one level).
   "trend-based-fib-time": FIB_TOOLS["trend-based-fib-time"].spec,
-  "gann-square-fixed": { kind: "gann-square-fixed", pointCount: 2, preview: "line", isBbox: false, defaults: { width: 2, gannLevels: GANN_LEVEL_DEFAULTS, gannFans: GANN_FAN_DEFAULTS, gannArcs: GANN_ARC_DEFAULTS, fillBackground: true, transparency: 80, reverse: false } },
-  "gann-square": { kind: "gann-square", pointCount: 2, preview: "line", isBbox: false, defaults: { width: 2, gannLevels: GANN_LEVEL_DEFAULTS, gannFans: GANN_FAN_DEFAULTS, gannArcs: GANN_ARC_DEFAULTS, fillBackground: true, transparency: 80, reverse: false, showLabels: true, labelFontSize: 12 } },
+  "gann-square-fixed": GANN_TOOLS["gann-square-fixed"].spec,
+  "gann-square": GANN_TOOLS["gann-square"].spec,
   sector: SHAPE_TOOLS.sector.spec,
   "fib-wedge": FIB_TOOLS["fib-wedge"].spec,
-  pitchfan: { kind: "pitchfan", pointCount: 3, preview: "line", isBbox: false, defaults: { color: "#f23645", width: 2, levels: PITCHFAN_LEVEL_DEFAULTS, fillBackground: true, transparency: 80 } },
+  pitchfan: GANN_TOOLS.pitchfan.spec,
   // Factories: cyclic #80ccdb 2px; sine #159980 1px; time-cycles #159980
   // with the green fill (#6aa84f) on by default.
   "cyclic-lines": SHAPE_TOOLS["cyclic-lines"].spec,
@@ -129,13 +127,13 @@ export const OVERLAY_SPECS: Record<DrawingKind, OverlaySpec> = {
   // 3-point
   triangle: SHAPE_TOOLS.triangle.spec,
   "parallel-channel": CHANNEL_TOOLS["parallel-channel"].spec,
-  pitchfork: { kind: "pitchfork", pointCount: 3, preview: "line", isBbox: false, defaults: { color: "#f23645", width: 2, levels: PITCHFORK_LEVEL_DEFAULTS, fillBackground: true, transparency: 80 } },
+  pitchfork: GANN_TOOLS.pitchfork.spec,
   "trend-based-fib-extension": FIB_TOOLS["trend-based-fib-extension"].spec,
   "disjoint-channel": CHANNEL_TOOLS["disjoint-channel"].spec,
   "flat-top-bottom": CHANNEL_TOOLS["flat-top-bottom"].spec,
-  "schiff-pitchfork": { kind: "schiff-pitchfork", pointCount: 3, preview: "line", isBbox: false, defaults: { color: "#f23645", width: 2, levels: PITCHFORK_LEVEL_DEFAULTS, fillBackground: true, transparency: 80 } },
-  "modified-schiff-pitchfork": { kind: "modified-schiff-pitchfork", pointCount: 3, preview: "line", isBbox: false, defaults: { color: "#f23645", width: 2, levels: PITCHFORK_LEVEL_DEFAULTS, fillBackground: true, transparency: 80 } },
-  "inside-pitchfork": { kind: "inside-pitchfork", pointCount: 3, preview: "line", isBbox: false, defaults: { color: "#f23645", width: 2, levels: PITCHFORK_LEVEL_DEFAULTS, fillBackground: true, transparency: 80 } },
+  "schiff-pitchfork": GANN_TOOLS["schiff-pitchfork"].spec,
+  "modified-schiff-pitchfork": GANN_TOOLS["modified-schiff-pitchfork"].spec,
+  "inside-pitchfork": GANN_TOOLS["inside-pitchfork"].spec,
   "fib-channel": FIB_TOOLS["fib-channel"].spec,
   "rotated-rectangle": SHAPE_TOOLS["rotated-rectangle"].spec,
   // Bezier factory: fill off by default, blue back @ 50.
