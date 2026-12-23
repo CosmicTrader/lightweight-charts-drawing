@@ -184,6 +184,20 @@ export declare type DragState = {
     };
 };
 
+/** What a tool's scene is drawn for. */
+declare type DrawContext = {
+    /** Pane size in px. */
+    w: number;
+    h: number;
+    coords: Coords | null;
+    selected: boolean;
+    hovered: boolean;
+    /** Text tool: selected state for its outline and wrap handle (default `selected`). */
+    textSelected?: boolean;
+    /** Table: the host's UI state for this table (active cell, edge, editor). */
+    tableUi?: TableUi | null;
+};
+
 export declare type Drawing = WithId<OnePoint | TwoPoint | ThreePoint | FourPoint | PolyPoint | GhostFeedPoint>;
 
 export declare function drawingAxisLabels(d: Drawing, pts: Pt[], coords: Coords): {
@@ -1318,19 +1332,9 @@ declare type RegressionLine = {
 
 export declare type Scene = SceneItem[];
 
-export declare type SceneContext = {
-    /** Pane size in px. */
-    w: number;
-    h: number;
-    coords: Coords | null;
-    /** Anchors shown (selected, or hovered for the tools that show them on hover). */
-    selected: boolean;
+/** What a drawing's scene is built for (tools/definition.ts); not hovered unless said. */
+export declare type SceneContext = Omit<DrawContext, "hovered"> & {
     hovered?: boolean;
-    /** Text tool: selected state for its outline / wrap anchor (default
-     *  `selected`). */
-    textSelected?: boolean;
-    /** Table: the host's UI state for this table (active cell, edge, editor). */
-    tableUi?: TableUi | null;
 };
 
 export declare type SceneItem = ({
