@@ -10,7 +10,6 @@ import type { Drawing } from "../types";
 import type { TableUi } from "../kinds/table";
 import { toolOf } from "../tools";
 import type { Scene, SceneItem } from "./types";
-import { sceneCrossLine, sceneHorizontalLine, sceneHorizontalRay, sceneVerticalLine } from "./lines";
 import { sceneDisjointChannel, sceneFlatTopBottom, sceneParallelChannel } from "./channels";
 import {
   sceneFib, sceneFibChannel, sceneFibCircles, sceneFibExtension, sceneFibSpeedArcs, sceneFibSpeedFan, sceneFibSpiral, sceneFibTimeZone, sceneFibWedge,
@@ -57,14 +56,6 @@ function buildScene(d: Drawing, pts: Pt[], c: SceneContext): Scene {
   const tool = toolOf(d.kind);
   if (tool) return tool.scene(d, pts, { w, h, coords, selected, hovered });
   switch (d.kind) {
-    case "horizontal-line":
-      return sceneHorizontalLine(pts, selected, w, s);
-    case "vertical-line":
-      return sceneVerticalLine(pts, selected, h, s);
-    case "cross-line":
-      return sceneCrossLine(pts, selected, w, h, s);
-    case "horizontal-ray":
-      return sceneHorizontalRay(pts, selected, w, s);
     case "long-position":
       return scenePosition(d, pts, selected, "long", s, coords);
     case "short-position":

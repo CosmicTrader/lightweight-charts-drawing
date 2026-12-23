@@ -4,8 +4,8 @@
 
 ### Internal
 
-- One definition per tool (`core/tools/`): its spec, its scene and its hit test in one object, starting with the two-point
-  lines, all drawn by one `edge` block that the channels' lines use too. Looks and hits are unchanged.
+- One definition per tool (`core/tools/`): its spec, its scene and its hit test in one object, starting with the
+  one-point lines and the two-point ones, the latter drawn by one `edge` block that the channels' lines use too. Looks and hits are unchanged.
 
 ### Added
 

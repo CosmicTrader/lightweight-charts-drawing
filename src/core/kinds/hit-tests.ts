@@ -133,37 +133,6 @@ function inRect(c: Pt, left: number, top: number, right: number, bottom: number)
   return c.x >= left - e && c.x <= right + e && c.y >= top - e && c.y <= bottom + e;
 }
 
-function horizontalLineHit(pts: Pt[], cursor: Pt, w: number, tol = hitTolerance()): HitResult | null {
-  const a = pts[0];
-  // Anchor at 90% of the pane width.
-  if (Math.hypot(0.9 * w - cursor.x, a.y - cursor.y) <= handleHitRadius()) {
-    return { hit: "handle", handleIndex: 0 };
-  }
-  if (Math.abs(cursor.y - a.y) <= tol) return { hit: "body" };
-  return null;
-}
-
-function verticalLineHit(pts: Pt[], cursor: Pt, h: number, tol = hitTolerance()): HitResult | null {
-  const a = pts[0];
-  // Anchor at 90% of the pane height.
-  if (Math.hypot(a.x - cursor.x, 0.9 * h - cursor.y) <= handleHitRadius()) {
-    return { hit: "handle", handleIndex: 0 };
-  }
-  if (Math.abs(cursor.x - a.x) <= tol) return { hit: "body" };
-  return null;
-}
-
-function crossLineHit(pts: Pt[], cursor: Pt, tol = hitTolerance()): HitResult | null {
-  const a = pts[0];
-  if (Math.hypot(a.x - cursor.x, a.y - cursor.y) <= handleHitRadius()) {
-    return { hit: "handle", handleIndex: 0 };
-  }
-  if (Math.abs(cursor.y - a.y) <= tol || Math.abs(cursor.x - a.x) <= tol) {
-    return { hit: "body" };
-  }
-  return null;
-}
-
 function horizontalRayHit(pts: Pt[], cursor: Pt, tol = hitTolerance()): HitResult | null {
   const a = pts[0];
   if (Math.hypot(a.x - cursor.x, a.y - cursor.y) <= handleHitRadius()) {
@@ -1192,14 +1161,6 @@ function hitTestKindOf(
   const tool = toolOf(drawing.kind);
   if (tool) return tool.hit(drawing, pts, cursor, { w: width, h: height, coords, selected });
   switch (drawing.kind) {
-    case "horizontal-line":
-      return horizontalLineHit(pts, cursor, width, tol);
-    case "horizontal-ray":
-      return horizontalRayHit(pts, cursor, tol);
-    case "vertical-line":
-      return verticalLineHit(pts, cursor, height, tol);
-    case "cross-line":
-      return crossLineHit(pts, cursor, tol);
     case "arrow-mark-up":
     case "arrow-mark-down":
     case "arrow-mark-left":

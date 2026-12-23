@@ -7,6 +7,7 @@
  * when the SelectedToolbar + SettingsDialog ports happen.
  */
 import { LINE_TOOLS } from "./tools/lines";
+import { PANE_LINE_TOOLS } from "./tools/pane-lines";
 import { DEFAULT_STYLE, type DrawingKind, type DrawingStyle, type GhostCandleStyle, type LevelDef, type RegressionLine, type GannLine, type GannRatioLine, type VolumeProfileStyle } from "./types";
 
 // ── Factory level sets: coefficients, visibility and colours per level.
@@ -342,10 +343,10 @@ export type OverlaySpec = {
 
 export const OVERLAY_SPECS: Record<DrawingKind, OverlaySpec> = {
   // 1-point
-  "horizontal-line": { kind: "horizontal-line", pointCount: 1, preview: "none", isBbox: false, hotkey: "Alt + H", defaults: { width: 2, textColor: "#2962ff", showPriceLabels: true } },
-  "horizontal-ray": { kind: "horizontal-ray", pointCount: 1, preview: "none", isBbox: false, hotkey: "Alt + J", defaults: { width: 2, showPriceLabels: true } },
-  "vertical-line": { kind: "vertical-line", pointCount: 1, preview: "none", isBbox: false, hotkey: "Alt + V", defaults: { width: 2, textColor: "#2962ff", showTime: true, extendLine: true } },
-  "cross-line": { kind: "cross-line", pointCount: 1, preview: "none", isBbox: false, hotkey: "Alt + C", defaults: { width: 2, textColor: "#ffffff", showPriceLabels: true, showTime: true } },
+  "horizontal-line": PANE_LINE_TOOLS["horizontal-line"].spec,
+  "horizontal-ray": PANE_LINE_TOOLS["horizontal-ray"].spec,
+  "vertical-line": PANE_LINE_TOOLS["vertical-line"].spec,
+  "cross-line": PANE_LINE_TOOLS["cross-line"].spec,
   // Factory: blue (#1e53e5) body + text, 16px bold.
   "arrow-marker": { kind: "arrow-marker", pointCount: 2, preview: "line", isBbox: false, defaults: { color: "#1e53e5", width: 2, textColor: "#1e53e5", fontSize: 16, bold: true } },
   // Arrow marks: the arrow colour is also the text colour, font 14 (green
