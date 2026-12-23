@@ -4,9 +4,8 @@
 
 ### Internal
 
-- One definition per tool (`core/tools/`): its spec, its scene and its hit test in one object, starting with the
-  lines (the two-point ones drawn by one `edge` block that the channels' lines use too), the shapes and
-  cycles, the channels and the Fibonacci tools. Looks and hits are unchanged.
+- One definition per tool (`core/tools/`): its spec, its scene and its hit test in one object, found by its kind. The
+  switches of `scene/index.ts` and `kinds/hit-tests.ts` are gone. Looks and hits are unchanged.
 
 ### Added
 

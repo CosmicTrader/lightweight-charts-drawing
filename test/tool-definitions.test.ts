@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Time } from "lightweight-charts";
 import { defaultStyleFor, OVERLAY_SPECS, sceneOf, type Drawing, type DrawingKind, type DrawingStyle, type Pt } from "lightweight-charts-drawing";
 import { hitTestKind } from "../src/core/kinds/hit-tests";
+import { toolOf } from "../src/core/tools";
 
 const stubCanvas = { getContext: () => ({ measureText: (s: string) => ({ width: s.length * 7 }), font: "" }) };
 (globalThis as { document?: unknown }).document ??= { createElement: () => stubCanvas, addEventListener() {}, removeEventListener() {}, body: {} };
@@ -45,5 +46,20 @@ describe("the two-point line tools", () => {
 
   it("keep their place in the specs table", () => {
     for (const kind of kinds) expect(OVERLAY_SPECS[kind]).toMatchObject({ kind, pointCount: 2, preview: "line", isBbox: false });
+  });
+});
+
+describe("the registry of tools", () => {
+  it("holds every tool of the specs table once, under its own kind", () => {
+    for (const [kind, spec] of Object.entries(OVERLAY_SPECS)) {
+      expect(spec.kind).toBe(kind);
+      expect(toolOf(spec.kind)?.spec).toBe(spec);
+    }
+  });
+
+  it("draws and hits nothing for a kind it does not know (a drawing saved by a newer version)", () => {
+    const unknown = { ...drawing("trend-line", {}), kind: "not-yet" } as unknown as Drawing;
+    expect(sceneOf(unknown, pts, { w: W, h: H, coords: null, selected: false })).toEqual([]);
+    expect(hitTestKind(unknown, pts, pts[0], W, H, null)).toBeNull();
   });
 });
