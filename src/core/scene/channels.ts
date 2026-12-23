@@ -2,7 +2,7 @@
  * Channel tools as scenes (moved from OpenTrader DrawingsOverlay, port
  * phase 2): parallel channel, disjoint channel, flat top/bottom.
  */
-import { dashFor, type Pt } from "../_shared";
+import type { Pt } from "../_shared";
 import type { Coords } from "../coords";
 import { labelOrDefault } from "../labels";
 import { fixedText } from "../numbers";
@@ -11,7 +11,8 @@ import { PARALLEL_CHANNEL_LEVEL_DEFAULTS } from "../specs";
 import { textLayout } from "../kinds/text-layout";
 import type { Scene, SceneItem } from "./types";
 import { channelLabelCutPoly, channelLabelItems, textLayoutItems } from "./text";
-import { endArrowItems, SQUARE_ANCHORS } from "./lines";
+import { edgeArrows, edgeEnds, edgeStroke, solidRound } from "../tools/edge";
+import { SQUARE_ANCHORS } from "./lines";
 import { extendSeg, levelDash, levelFillOpacity, levelWidth } from "./levels";
 
 /** Parallel channel anchors: p0, p1, their copies on the second line, the two
@@ -96,11 +97,8 @@ export function channelPricesItems(a: Pt, b: Pt, pa: string, pb: string, s: Draw
  *  background colour (alpha = 1 - transparency, factory 0.2) and extended
  *  with the lines, the prices. */
 export function channelBodyItems(d: Drawing, a: Pt, b: Pt, A: Pt, P: Pt, priceB: number, priceB2: number, s: DrawingStyle, w: number, h: number, coords: Coords | null): SceneItem[] {
-  const big = (w + h) * 2;
-  const l1 = extendSeg(a, b, !!s.extendLeft, !!s.extendRight, big);
-  const l2 = extendSeg(A, P, !!s.extendLeft, !!s.extendRight, big);
-  const dash = dashFor(s);
-  const cap = ((s.lineStyle ?? "solid") === "solid" ? "round" : "butt") as "round" | "butt";
+  const l1 = edgeEnds(a, b, s, { left: false, right: false }, w, h);
+  const l2 = edgeEnds(A, P, s, { left: false, right: false }, w, h);
   const digits = Math.max(0, Math.min(8, Math.round(-Math.log10(coords?.pipSize() ?? 0.01))));
   const fmt = (v: number) =>
     labelOrDefault(coords, { id: "price", text: fixedText(v, digits), price: v, digits });
@@ -109,11 +107,11 @@ export function channelBodyItems(d: Drawing, a: Pt, b: Pt, A: Pt, P: Pt, priceB:
   items.push(
     { t: "hit", a, b, width: 12 },
     { t: "hit", a: A, b: P, width: 12 },
-    { t: "line", a: l1.l, b: l1.r, stroke: s.color, strokeWidth: s.width, dash, cap },
-    { t: "line", a: l2.l, b: l2.r, stroke: s.color, strokeWidth: s.width, dash, cap },
+    edgeStroke(l1, s, solidRound(s)),
+    edgeStroke(l2, s, solidRound(s)),
+    ...edgeArrows(a, b, s),
+    ...edgeArrows(A, P, s),
   );
-  if (s.leftEnd === 1) items.push(...endArrowItems(b, a, s), ...endArrowItems(P, A, s));
-  if (s.rightEnd === 1) items.push(...endArrowItems(a, b, s), ...endArrowItems(A, P, s));
   if (s.showPrices) {
     items.push(...channelPricesItems(a, b, fmt(d.points[0]?.price ?? 0), fmt(d.points[1]?.price ?? 0), s));
     items.push(...channelPricesItems(P, A, fmt(priceB), fmt(priceB2), s));

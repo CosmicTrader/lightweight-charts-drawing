@@ -6,6 +6,7 @@
  * Full DrawingSpec (defaults/floatingToolbar/settingsTabs) lands later
  * when the SelectedToolbar + SettingsDialog ports happen.
  */
+import { LINE_TOOLS } from "./tools/lines";
 import { DEFAULT_STYLE, type DrawingKind, type DrawingStyle, type GhostCandleStyle, type LevelDef, type RegressionLine, type GannLine, type GannRatioLine, type VolumeProfileStyle } from "./types";
 
 // ── Factory level sets: coefficients, visibility and colours per level.
@@ -360,23 +361,11 @@ export const OVERLAY_SPECS: Record<DrawingKind, OverlaySpec> = {
   // flag marker (single anchor; the flag flies above the point)
   "flag-mark": { kind: "flag-mark", pointCount: 1, preview: "none", isBbox: false, defaults: { color: "#2962ff" } },
   // 2-point
-  "trend-line": { kind: "trend-line", pointCount: 2, preview: "line", isBbox: false, hotkey: "Alt + T", defaults: { width: 2, textColor: "#2962ff", fontSize: 14, horzLabelsAlign: "center", vertLabelsAlign: "bottom" } },
-  ray: { kind: "ray", pointCount: 2, preview: "line", isBbox: false, defaults: { width: 2, textColor: "#2962ff", fontSize: 14, horzLabelsAlign: "center", vertLabelsAlign: "bottom", extendRight: true } },
-  "extended-line": { kind: "extended-line", pointCount: 2, preview: "line", isBbox: false, defaults: { width: 2, textColor: "#2962ff", fontSize: 14, horzLabelsAlign: "center", vertLabelsAlign: "bottom", extendLeft: true, extendRight: true } },
-  "info-line": {
-    kind: "info-line", pointCount: 2, preview: "line", isBbox: false,
-    // Info line's identity: the stats badge with every granular row on.
-    defaults: {
-      width: 2, textColor: "#2962ff", fontSize: 14, horzLabelsAlign: "center", vertLabelsAlign: "bottom",
-      showStats: true,
-      showPriceRange: true, showPercentPriceRange: true, showPipsPriceRange: true,
-      showBarsRange: true, showDateTimeRange: true, showDistance: true, showAngle: true,
-    },
-  },
-  "trend-angle": {
-    kind: "trend-angle", pointCount: 2, preview: "line", isBbox: false,
-    defaults: { width: 2, fontSize: 12 },
-  },
+  "trend-line": LINE_TOOLS["trend-line"].spec,
+  ray: LINE_TOOLS.ray.spec,
+  "extended-line": LINE_TOOLS["extended-line"].spec,
+  "info-line": LINE_TOOLS["info-line"].spec,
+  "trend-angle": LINE_TOOLS["trend-angle"].spec,
   // Risk / reward factory style: lines #808080 1px, text white 12px,
   // stop #F23645 / target #089981 at 80 transparency, price labels on.
   "long-position": { kind: "long-position", pointCount: 1, preview: "none", isBbox: false, defaults: { color: GRAY, width: 1, textColor: "#ffffff", fontSize: 12, stopColor: "#f23645", stopTransparency: 80, targetColor: "#089981", targetTransparency: 80, showPriceLabels: true, accountSize: 1000, riskPercent: 25, lotSize: 1, riskDisplayMode: "percents", leverage: 10000, qtyPrecision: "default" } },
@@ -409,7 +398,7 @@ export const OVERLAY_SPECS: Record<DrawingKind, OverlaySpec> = {
   "fib-retracement": { kind: "fib-retracement", pointCount: 2, preview: "line", isBbox: false, hotkey: "Alt + F", defaults: { width: 2, levels: FIB_LEVEL_DEFAULTS, fillBackground: true, transparency: 80 } },
   // Arrow: the trend line with an arrow as `rightEnd`. Factory text: #2962FF,
   // 14px, centre / bottom.
-  arrow: { kind: "arrow", pointCount: 2, preview: "line", isBbox: false, defaults: { width: 2, textColor: BLUE, fontSize: 14, horzLabelsAlign: "center", vertLabelsAlign: "bottom", leftEnd: 0, rightEnd: 1 } },
+  arrow: LINE_TOOLS.arrow.spec,
   rectangle: { kind: "rectangle", pointCount: 2, preview: "rect", isBbox: true, hotkey: "Alt + Shift + R", defaults: { color: "#9c27b0", width: 2, fillBackground: true, backgroundColor: "#9c27b0", transparency: 50, rectMiddleLine: { visible: false, color: "#9c27b0", width: 1, style: "dashed" } } },
   // Model: p0 = center, p1 = radius point (radius = their SCREEN distance).
   circle: { kind: "circle", pointCount: 2, preview: "line", isBbox: false, defaults: { width: 2, color: "#ff9800", fillBackground: true, backgroundColor: "#ff9800", transparency: 80 } },

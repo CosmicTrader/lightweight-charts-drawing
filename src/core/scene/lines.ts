@@ -12,7 +12,7 @@ import { percentText, shortText } from "../numbers";
 import type { Drawing, DrawingStyle } from "../types";
 import { textLayout } from "../kinds/text-layout";
 import type { Scene, SceneItem } from "./types";
-import { channelLabelCutPoly, channelLabelItems, measureText, signedFixed, spanSeconds, textCrossesLine, textLayoutItems, timeSpanText } from "./text";
+import { channelLabelCutPoly, measureText, signedFixed, spanSeconds, textCrossesLine, textLayoutItems, timeSpanText } from "./text";
 
 /** Square (one-axis) anchor indices per tool. */
 export const SQUARE_ANCHORS = {
@@ -231,29 +231,6 @@ function cutOf(name: string, poly: Pt[] | null): { items: SceneItem[]; clip: str
   return poly && poly.length ? { items: [{ t: "clip", name, polys: [poly] }], clip: name } : { items: [], clip: undefined };
 }
 
-/** Decorations shared by trend line / ray / extended line / info line: end
- *  arrows, middle point, on-line text, stats box (all by style flags;
- *  geometry from the anchors a, b, not the extended ends). */
-export function lineDecorationItems(d: Drawing, a: Pt, b: Pt, s: DrawingStyle, w: number, h: number, coords: Coords | null, active: boolean, clip?: string): SceneItem[] {
-  if (!d.points[0] || !d.points[1]) return [];
-  const statRows = lineStatRows(d, a, b, s, coords, true);
-  // Factory `statsPosition`: info line 1 (middle), trend line / ray /
-  // extended line 2 (p1).
-  const statsPos = s.statsPosition ?? (d.kind === "info-line" ? 1 : 2);
-  const showBadge = active || !!s.showStats;
-  const items: SceneItem[] = [{
-    t: "group",
-    clip,
-    items: [...(s.leftEnd === 1 ? endArrowItems(b, a, s) : []), ...(s.rightEnd === 1 ? endArrowItems(a, b, s) : [])],
-  }];
-  // The middle point is an anchor-style marker, shown only while the line
-  // is hovered / selected.
-  if (s.showMiddlePoint && active) items.push({ t: "anchors", pts: [{ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }] });
-  items.push(...channelLabelItems(a, b, a, b, trendLabelStyle(s), (s.fontSize ?? 14) / 3));
-  items.push(...statsBoxItems(a, b, statRows, statsPos, showBadge, w, h));
-  return items;
-}
-
 /** Horizontal line label: at x 3 (Left), the pane width with a 3px offset
  *  (Right) or the pane centre; factory 12px, centre / middle. Middle cuts the
  *  line when the text crosses it. */
@@ -293,7 +270,6 @@ function lineLabelCutPoly(l: ReturnType<typeof textLayout> | null, vert: string)
 }
 
 const hit = (a: Pt, b: Pt): SceneItem => ({ t: "hit", a, b, width: 12 });
-const roundCap = (s: DrawingStyle) => ((s.lineStyle ?? "solid") === "solid" ? "round" : "butt") as "round" | "butt";
 
 export function sceneHorizontalLine(pts: Pt[], selected: boolean, w: number, s: DrawingStyle): Scene {
   const a = pts[0];
@@ -365,43 +341,6 @@ export function sceneCrossLine(pts: Pt[], selected: boolean, w: number, h: numbe
   ];
 }
 
-export function sceneTrendLine(d: Drawing, pts: Pt[], selected: boolean, w: number, h: number, s: DrawingStyle, coords: Coords | null, active: boolean): Scene {
-  const [a, b] = pts;
-  const cut = cutOf("cut", trendLabelCutPoly(a, b, s));
-  return [
-    hit(a, b),
-    ...cut.items,
-    { t: "line", a, b, stroke: s.color, strokeWidth: s.width, dash: dashFor(s), cap: roundCap(s), clip: cut.clip },
-    ...lineDecorationItems(d, a, b, s, w, h, coords, active, cut.clip),
-    ...(selected ? [{ t: "anchors" as const, pts }] : []),
-  ];
-}
-
-/** Trend line extended past one or both endpoints to beyond the pane (ray =
- *  end only, extended line = both); the pointer target stays a-b. */
-export function sceneExtendedSegment(
-  d: Drawing, pts: Pt[], selected: boolean, w: number, h: number, s: DrawingStyle,
-  extendStart: boolean, extendEnd: boolean, coords: Coords | null, active: boolean,
-): Scene {
-  const [a, b] = pts;
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const len = Math.hypot(dx, dy) || 1;
-  const ux = dx / len;
-  const uy = dy / len;
-  const big = (w + h) * 2;
-  const start = extendStart ? { x: a.x - ux * big, y: a.y - uy * big } : a;
-  const end = extendEnd ? { x: b.x + ux * big, y: b.y + uy * big } : b;
-  const cut = cutOf("cut", trendLabelCutPoly(a, b, s));
-  return [
-    hit(a, b),
-    ...cut.items,
-    { t: "line", a: start, b: end, stroke: s.color, strokeWidth: s.width, dash: dashFor(s), clip: cut.clip },
-    ...lineDecorationItems(d, a, b, s, w, h, coords, active, cut.clip),
-    ...(selected ? [{ t: "anchors" as const, pts }] : []),
-  ];
-}
-
 export function sceneHorizontalRay(pts: Pt[], selected: boolean, w: number, s: DrawingStyle): Scene {
   const a = pts[0];
   const label = hRayTextLayout(a, w, s);
@@ -412,59 +351,5 @@ export function sceneHorizontalRay(pts: Pt[], selected: boolean, w: number, s: D
     { t: "line", a, b: { x: w, y: a.y }, stroke: s.color, strokeWidth: s.width, dash: dashFor(s), clip: cut.clip },
     ...(label ? [textLayoutItems(label, s.textColor ?? s.color, s.bold, s.italic)] : []),
     ...(selected ? [{ t: "anchors" as const, pts: [a] }] : []),
-  ];
-}
-
-export function sceneInfoLine(d: Drawing, pts: Pt[], selected: boolean, w: number, h: number, s: DrawingStyle, coords: Coords | null, active: boolean): Scene {
-  if (d.kind !== "info-line") return [];
-  const [a, b] = pts;
-  const cut = cutOf("cut", trendLabelCutPoly(a, b, s));
-  // Info line = the trend line whose identity is the stats badge;
-  // `extendLeft` / `extendRight` continue the segment past the pane edges.
-  const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-  const big = (w + h) * 2;
-  const ux = (b.x - a.x) / len;
-  const uy = (b.y - a.y) / len;
-  const start = s.extendLeft ? { x: a.x - ux * big, y: a.y - uy * big } : a;
-  const end = s.extendRight ? { x: b.x + ux * big, y: b.y + uy * big } : b;
-  return [
-    hit(a, b),
-    ...cut.items,
-    { t: "line", a: start, b: end, stroke: s.color, strokeWidth: s.width, dash: dashFor(s), cap: "round", clip: cut.clip },
-    ...lineDecorationItems(d, a, b, s, w, h, coords, active, cut.clip),
-    ...(selected ? [{ t: "anchors" as const, pts }] : []),
-  ];
-}
-
-export function sceneTrendAngle(d: Drawing, pts: Pt[], selected: boolean, w: number, h: number, s: DrawingStyle, coords: Coords | null, active: boolean): Scene {
-  const [a, b] = pts;
-  const dx = b.x - a.x, dy = b.y - a.y;
-  // The readout uses the angle frozen in screen space at placement / last
-  // anchor drag (`angle`); older drawings use the live angle.
-  const angleDeg = s.angle ?? (Math.atan2(-dy, dx) * 180) / Math.PI;
-  const th = (angleDeg * Math.PI) / 180;
-  const r = TREND_ANGLE_ARC_R;
-  const end = { x: a.x + r * Math.cos(th), y: a.y - r * Math.sin(th) };
-  // Canvas arc(0, 0, r, 0, -th, th > 0): upward (sweep 0) for a positive angle.
-  const arcPath = `M ${a.x} ${a.y} L ${a.x + r} ${a.y} A ${r} ${r} 0 ${Math.abs(th) > Math.PI ? 1 : 0} ${th > 0 ? 0 : 1} ${end.x} ${end.y}`;
-  const fs = s.fontSize ?? 12;
-  // `extendLeft` / `extendRight`: the segment continues to the pane edges.
-  const len = Math.hypot(dx, dy) || 1;
-  const big = (w + h) * 2;
-  const e0 = s.extendLeft ? { x: a.x - (dx / len) * big, y: a.y - (dy / len) * big } : a;
-  const e1 = s.extendRight ? { x: b.x + (dx / len) * big, y: b.y + (dy / len) * big } : b;
-  return [
-    hit(a, b),
-    { t: "line", a: e0, b: e1, stroke: s.color, strokeWidth: s.width, dash: dashFor(s), cap: roundCap(s) },
-    ...(s.showMiddlePoint && active ? [{ t: "anchors" as const, pts: [{ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }] }] : []),
-    { t: "path", d: arcPath, fill: "none", stroke: s.color, strokeWidth: 1, dash: "1 2", inert: true },
-    {
-      t: "text", x: a.x + r + 5 + fs / 3, y: a.y, text: `${shortText(Math.round(angleDeg * 100) / 100)}º`, size: fs,
-      anchor: "start", baseline: "central", weight: s.bold ? 700 : 400, fontStyle: s.italic ? "italic" : "normal", fill: s.color, inert: true,
-    },
-    // Price / bars stats (factory off) at the second point (`statsPosition`
-    // 2), on hover / selection / always.
-    ...statsBoxItems(a, b, lineStatRows(d, a, b, s, coords, false), s.statsPosition ?? 2, active || !!s.showStats, w, h),
-    ...(selected ? [{ t: "anchors" as const, pts }] : []),
   ];
 }
