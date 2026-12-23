@@ -27,6 +27,7 @@ export {
   type VolumeProfileStyle,
 } from "./core/types";
 export { OVERLAY_SPECS, defaultStyleFor, factoryStyleFor, findOverlaySpec, setDefaultStyleOverride, volumeProfileDefaults, volumeProfileStyle, type OverlaySpec } from "./core/specs";
+export { STYLE_FIELDS } from "./core/style-fields";
 export type { Coords, OHLC } from "./core/coords";
 export type { DrawingLabel, LabelContext, LabelFormatter } from "./core/labels";
 export { setNumberFormat, getNumberFormat, ENGLISH_NUMBER_FORMAT, type NumberFormat } from "./core/numbers";

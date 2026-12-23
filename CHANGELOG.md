@@ -6,6 +6,8 @@
 
 - Arrow mark left and right (`arrow-mark-left`, `arrow-mark-right`): the up and down marks turned sideways, the tip on
   the point, the text past the stem.
+- `STYLE_FIELDS`: for each tool, the style fields its drawing changes with, for a host's settings bar or dialog.
+  Measured from the scenes by a test that also generates the table, so it cannot drift from the drawing code.
 
 ### Performance
 
