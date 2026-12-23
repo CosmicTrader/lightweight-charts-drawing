@@ -191,7 +191,7 @@ export declare function drawingAxisLabels(d: Drawing, pts: Pt[], coords: Coords)
     time: TimeAxisLabel[];
 };
 
-export declare type DrawingKind = "horizontal-line" | "horizontal-ray" | "vertical-line" | "cross-line" | "arrow-marker" | "arrow-mark-up" | "arrow-mark-down" | "price-label" | "flag-mark" | "trend-line" | "ray" | "extended-line" | "info-line" | "trend-angle" | "long-position" | "short-position" | "gann-fan" | "gann-box" | "fib-time-zone" | "fib-circles" | "fib-speed-resistance-fan" | "fib-speed-resistance-arcs" | "fib-spiral" | "fib-wedge" | "pitchfan" | "cyclic-lines" | "sine-line" | "time-cycles" | "arrow" | "rectangle" | "circle" | "ellipse" | "fib-retracement" | "price-range" | "date-range" | "date-and-price-range" | "position-forecast" | "bar-pattern" | "ghost-feed" | "triangle" | "parallel-channel" | "pitchfork" | "schiff-pitchfork" | "modified-schiff-pitchfork" | "inside-pitchfork" | "trend-based-fib-extension" | "trend-based-fib-time" | "gann-square-fixed" | "gann-square" | "sector" | "disjoint-channel" | "flat-top-bottom" | "fib-channel" | "rotated-rectangle" | "curve" | "arc" | "double-curve" | "abcd-pattern" | "xabcd-pattern" | "cypher-pattern" | "head-and-shoulders" | "triangle-pattern" | "three-drives-pattern" | "elliott-impulse" | "elliott-correction" | "elliott-triangle" | "elliott-double-combo" | "elliott-triple-combo" | "polyline" | "path" | "brush" | "highlighter" | "text" | "note" | "pin" | "comment" | "price-note" | "signpost" | "callout" | "font-icon" | "table" | "image" | "regression-trend" | "anchored-vwap" | "fixed-range-volume-profile" | "anchored-volume-profile";
+export declare type DrawingKind = "horizontal-line" | "horizontal-ray" | "vertical-line" | "cross-line" | "arrow-marker" | "arrow-mark-up" | "arrow-mark-down" | "arrow-mark-left" | "arrow-mark-right" | "price-label" | "flag-mark" | "trend-line" | "ray" | "extended-line" | "info-line" | "trend-angle" | "long-position" | "short-position" | "gann-fan" | "gann-box" | "fib-time-zone" | "fib-circles" | "fib-speed-resistance-fan" | "fib-speed-resistance-arcs" | "fib-spiral" | "fib-wedge" | "pitchfan" | "cyclic-lines" | "sine-line" | "time-cycles" | "arrow" | "rectangle" | "circle" | "ellipse" | "fib-retracement" | "price-range" | "date-range" | "date-and-price-range" | "position-forecast" | "bar-pattern" | "ghost-feed" | "triangle" | "parallel-channel" | "pitchfork" | "schiff-pitchfork" | "modified-schiff-pitchfork" | "inside-pitchfork" | "trend-based-fib-extension" | "trend-based-fib-time" | "gann-square-fixed" | "gann-square" | "sector" | "disjoint-channel" | "flat-top-bottom" | "fib-channel" | "rotated-rectangle" | "curve" | "arc" | "double-curve" | "abcd-pattern" | "xabcd-pattern" | "cypher-pattern" | "head-and-shoulders" | "triangle-pattern" | "three-drives-pattern" | "elliott-impulse" | "elliott-correction" | "elliott-triangle" | "elliott-double-combo" | "elliott-triple-combo" | "polyline" | "path" | "brush" | "highlighter" | "text" | "note" | "pin" | "comment" | "price-note" | "signpost" | "callout" | "font-icon" | "table" | "image" | "regression-trend" | "anchored-vwap" | "fixed-range-volume-profile" | "anchored-volume-profile";
 
 /** Every label the hook receives: the variant plus its drawing's kind and id. */
 export declare type DrawingLabel = DrawingLabelBody & LabelContext;
@@ -1170,6 +1170,12 @@ declare type OnePoint = {
     kind: "arrow-mark-down";
     points: [DataPoint];
 } | {
+    kind: "arrow-mark-left";
+    points: [DataPoint];
+} | {
+    kind: "arrow-mark-right";
+    points: [DataPoint];
+} | {
     kind: "price-label";
     points: [DataPoint];
 } | {
@@ -1503,6 +1509,8 @@ export declare type Shadow = {
     blur: number;
     color: string;
 };
+
+export declare const STYLE_FIELDS: Record<DrawingKind, readonly (keyof DrawingStyle)[]>;
 
 export declare type TableCellRef = [row: number, col: number];
 
