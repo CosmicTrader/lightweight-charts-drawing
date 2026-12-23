@@ -8,7 +8,7 @@ import type { Coords } from "../coords";
 import { labelOrDefault } from "../labels";
 import { shortText } from "../numbers";
 import type { Drawing, DrawingStyle } from "../types";
-import { GANN_ARC_DEFAULTS, GANN_FAN_DEFAULTS, GANN_FAN_LEVEL_DEFAULTS, GANN_LEVEL_DEFAULTS, PITCHFORK_LEVEL_DEFAULTS } from "../specs";
+import { GANN_ARC_DEFAULTS, GANN_FAN_DEFAULTS, GANN_FAN_LEVEL_DEFAULTS, GANN_LEVEL_DEFAULTS, PITCHFORK_LEVEL_DEFAULTS } from "../defaults";
 import { textLayout } from "../kinds/text-layout";
 import { gannArcPaths, gannArcs, gannBox, gannFanLines, gannFrame, gannLevelLines } from "../kinds/gann-square";
 import { gannFanDir } from "../kinds/gann-fan";

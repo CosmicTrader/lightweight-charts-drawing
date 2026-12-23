@@ -5,7 +5,8 @@
 ### Internal
 
 - One definition per tool (`core/tools/`): its spec, its scene and its hit test in one object, starting with the
-  lines (the two-point ones drawn by one `edge` block that the channels' lines use too) and the shapes and cycles. Looks and hits are unchanged.
+  lines (the two-point ones drawn by one `edge` block that the channels' lines use too), the shapes and
+  cycles, and the channels. Looks and hits are unchanged.
 
 ### Added
 

@@ -4,7 +4,7 @@
  */
 import type { Pt } from "../_shared";
 import type { Coords } from "../coords";
-import { GANN_BOX_LEVEL_DEFAULTS } from "../specs";
+import { GANN_BOX_LEVEL_DEFAULTS } from "../defaults";
 import type { Drawing, LevelDef } from "../types";
 
 export type GannBoxGeom = {

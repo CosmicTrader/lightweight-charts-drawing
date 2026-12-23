@@ -3,7 +3,7 @@
  * OpenTrader persistence.ts, port phase 3). Storage stays with the host.
  */
 import { DEFAULT_STYLE, type Drawing } from "./types";
-import { PARALLEL_CHANNEL_LEVEL_DEFAULTS } from "./specs";
+import { PARALLEL_CHANNEL_LEVEL_DEFAULTS } from "./defaults";
 
 /** Saved drawings (parsed JSON) -> the entries that match the current
  *  schema: id + kind + a points array of DataPoints, style backfilled, point

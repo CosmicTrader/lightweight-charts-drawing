@@ -29,8 +29,8 @@ import { spiralSamples } from "./samples";
 import { glyphHitTest } from "./_glyph";
 import { elliottLabelLayout } from "./elliott";
 import type { Drawing } from "../types";
-import { FIB_TREND_LINE_DEFAULT, GANN_ARC_DEFAULTS, GANN_FAN_DEFAULTS, GANN_LEVEL_DEFAULTS, TREND_FIB_TIME_LEVEL_DEFAULTS } from "../specs";
-import { FIB_CIRCLE_LEVEL_DEFAULTS, FIB_LEVEL_DEFAULTS, FIB_TIMEZONE_LEVEL_DEFAULTS, FIB_WEDGE_LEVEL_DEFAULTS, GANN_FAN_LEVEL_DEFAULTS, PARALLEL_CHANNEL_LEVEL_DEFAULTS, PITCHFORK_LEVEL_DEFAULTS, SPEED_ARC_LEVEL_DEFAULTS, SPEED_FAN_LEVEL_DEFAULTS } from "../specs";
+import { FIB_TREND_LINE_DEFAULT, GANN_ARC_DEFAULTS, GANN_FAN_DEFAULTS, GANN_LEVEL_DEFAULTS, TREND_FIB_TIME_LEVEL_DEFAULTS } from "../defaults";
+import { FIB_CIRCLE_LEVEL_DEFAULTS, FIB_LEVEL_DEFAULTS, FIB_TIMEZONE_LEVEL_DEFAULTS, FIB_WEDGE_LEVEL_DEFAULTS, GANN_FAN_LEVEL_DEFAULTS, PITCHFORK_LEVEL_DEFAULTS, SPEED_ARC_LEVEL_DEFAULTS, SPEED_FAN_LEVEL_DEFAULTS } from "../defaults";
 import type { Coords } from "../coords";
 import { withLabelContext } from "../labels";
 import { positionAnchors } from "./position";
@@ -235,72 +235,6 @@ function fibCirclesHit(drawing: Drawing, pts: Pt[], cursor: Pt): HitResult | nul
   if (!filled(drawing) || levels.length === 0) return null;
   const k = Math.max(...levels.map((l) => l.coeff));
   return hx * k > 0 && hy * k > 0 && (dx / (hx * k)) ** 2 + (dy / (hy * k)) ** 2 <= 1 ? background() : null;
-}
-
-/** Parallel channel: 0/1 = main-edge ends, 2/3 = offset-edge ends, 4 =
- *  offset-edge middle (height), 5 = main-edge middle (move base). Body =
- *  either edge, the middle line, or the band interior. */
-function parallelChannelHit(drawing: Drawing, pts: Pt[], cursor: Pt, tol: number, width: number, height: number): HitResult | null {
-  const [a, b, c] = pts;
-  const t = (b.x - a.x) === 0 ? 0 : (c.x - a.x) / (b.x - a.x);
-  const dy = c.y - (a.y + (b.y - a.y) * t);
-  const a2 = { x: a.x, y: a.y + dy };
-  const b2 = { x: b.x, y: b.y + dy };
-  const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-  const anchors: Pt[] = [a, b, a2, b2, { x: mid.x, y: mid.y + dy }, mid];
-  const ah = endpointHit(anchors, cursor);
-  if (ah) return ah;
-  // Every visible level line (extended with the extend flags) and, with the
-  // background on, the band between the first and the last visible level (a
-  // background hit).
-  const s = drawing.style;
-  const vis = (s.levels ?? PARALLEL_CHANNEL_LEVEL_DEFAULTS).filter((l) => l.visible);
-  if (vis.length === 0) return null;
-  const big = (width + height) * 2;
-  for (const l of vis) {
-    const o = dy * l.coeff;
-    const [p, q] = extendHitSeg({ x: a.x, y: a.y + o }, { x: b.x, y: b.y + o }, !!s.extendLeft, !!s.extendRight, big);
-    if (distToSegment(cursor.x, cursor.y, p, q) <= tol) return { hit: "body" };
-  }
-  if (s.fillBackground !== false && inBand(cursor, a, b, { x: 0, y: dy }, vis[0].coeff, vis[vis.length - 1].coeff, !!s.extendLeft, !!s.extendRight)) return background();
-  return null;
-}
-
-/** Disjoint channel (mirror model): edge 2 = (p1.x, y(p2)) → (p0.x,
- *  y(p2) + (p1.y − p0.y)). Anchors: 0/1 = edge-1 ends, 2 = edge-2 end at
- *  p1.x (→ p2 price), 3 = edge-2 end at p0.x (→ p0 price via the mirror). */
-function disjointChannelHit(drawing: Drawing, pts: Pt[], cursor: Pt, tol: number, width: number, height: number): HitResult | null {
-  const [a, b, c] = pts;
-  const P = { x: b.x, y: c.y };
-  const A = { x: a.x, y: c.y + (b.y - a.y) };
-  const anchors: Pt[] = [a, b, P, A];
-  const ah = endpointHit(anchors, cursor);
-  if (ah) return ah;
-  // Both lines with the extend flags; no background hit.
-  const s = drawing.style;
-  const big = (width + height) * 2;
-  for (const [l, r] of [[a, b], [A, P]] as const) {
-    const [p, q] = extendHitSeg(l, r, !!s.extendLeft, !!s.extendRight, big);
-    if (distToSegment(cursor.x, cursor.y, p, q) <= tol) return { hit: "body" };
-  }
-  return null;
-}
-
-/** Flat top/bottom channel: pts 0-1 are the sloped edge, pt2 the price of
- *  the flat edge. Hit either edge (extended) or an endpoint. */
-function channelHit(drawing: Drawing, pts: Pt[], cursor: Pt, tol: number, width: number, height: number): HitResult | null {
-  const h = endpointHit(pts, cursor);
-  if (h) return h;
-  // Flat top/bottom: the p0-p1 line and the flat line at p2's price over
-  // the same bars, both with the extend flags; no background hit.
-  const [a, b, c] = pts;
-  const s = drawing.style;
-  const big = (width + height) * 2;
-  for (const [l, r] of [[a, b], [{ x: a.x, y: c.y }, { x: b.x, y: c.y }]] as const) {
-    const [p, q] = extendHitSeg(l, r, !!s.extendLeft, !!s.extendRight, big);
-    if (distToSegment(cursor.x, cursor.y, p, q) <= tol) return { hit: "body" };
-  }
-  return null;
 }
 
 /** Fib channel: level k = segment p0→p1 moved by coeff·(p2 − p0); the
@@ -930,12 +864,6 @@ function hitTestKindOf(
     case "brush":
     case "highlighter":
       return freehandHit(pts, cursor, tol);
-    case "parallel-channel":
-      return parallelChannelHit(drawing, pts, cursor, tol, width, height);
-    case "disjoint-channel":
-      return disjointChannelHit(drawing, pts, cursor, tol, width, height);
-    case "flat-top-bottom":
-      return channelHit(drawing, pts, cursor, tol, width, height);
     case "pitchfork":
     case "schiff-pitchfork":
     case "modified-schiff-pitchfork":

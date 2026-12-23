@@ -7,7 +7,7 @@ import type { Coords } from "../coords";
 import { labelOrDefault } from "../labels";
 import { fixedText } from "../numbers";
 import type { Drawing, DrawingStyle, LevelDef } from "../types";
-import { PARALLEL_CHANNEL_LEVEL_DEFAULTS } from "../specs";
+import { PARALLEL_CHANNEL_LEVEL_DEFAULTS } from "../defaults";
 import { textLayout } from "../kinds/text-layout";
 import type { Scene, SceneItem } from "./types";
 import { channelLabelCutPoly, channelLabelItems, textLayoutItems } from "./text";

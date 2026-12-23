@@ -10,7 +10,6 @@ import type { Drawing } from "../types";
 import type { TableUi } from "../kinds/table";
 import { toolOf } from "../tools";
 import type { Scene, SceneItem } from "./types";
-import { sceneDisjointChannel, sceneFlatTopBottom, sceneParallelChannel } from "./channels";
 import {
   sceneFib, sceneFibChannel, sceneFibCircles, sceneFibExtension, sceneFibSpeedArcs, sceneFibSpeedFan, sceneFibSpiral, sceneFibTimeZone, sceneFibWedge,
   scenePitchfan, sceneTrendBasedFibTime,
@@ -58,12 +57,6 @@ function buildScene(d: Drawing, pts: Pt[], c: SceneContext): Scene {
       return scenePosition(d, pts, selected, "short", s, coords);
     case "position-forecast":
       return sceneForecast(d, pts, selected, w, s, coords);
-    case "parallel-channel":
-      return sceneParallelChannel(pts, selected, s, w, h);
-    case "disjoint-channel":
-      return sceneDisjointChannel(d, pts, selected, s, w, h, coords);
-    case "flat-top-bottom":
-      return sceneFlatTopBottom(d, pts, selected, s, w, h, coords);
     case "fib-retracement":
       return sceneFib(d, pts, selected, w, s, coords);
     case "trend-based-fib-extension":
