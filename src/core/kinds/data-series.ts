@@ -14,16 +14,21 @@ import type { Time } from "lightweight-charts";
 import { timeToSec, type Pt } from "../_shared";
 import { VWAP_BAND_DEFAULTS, VWAP_BAND_LINE_DEFAULTS, volumeProfileStyle } from "../specs";
 
-/** Bars whose time falls within [aSec, bSec] (order-insensitive). */
+/** Bars whose time falls within [aSec, bSec] (order-insensitive). Bars are in time order, so the first one is found by
+ *  halving and only those in the span are read: a drawing's scene is built on every frame, however many bars are loaded. */
 export function barsBetween(bars: OHLC[], aSec: number, bSec: number): OHLC[] {
-  const lo = Math.min(aSec, bSec);
-  const hi = Math.max(aSec, bSec);
-  const out: OHLC[] = [];
-  for (const b of bars) {
-    const ts = timeToSec(b.time);
-    if (ts != null && ts >= lo && ts <= hi) out.push(b);
+  const from = Math.min(aSec, bSec);
+  const to = Math.max(aSec, bSec);
+  let lo = 0;
+  let hi = bars.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if ((timeToSec(bars[mid].time) ?? -Infinity) < from) lo = mid + 1;
+    else hi = mid;
   }
-  return out;
+  let end = lo;
+  while (end < bars.length && (timeToSec(bars[end].time) ?? Infinity) <= to) end++;
+  return bars.slice(lo, end);
 }
 
 /** Least-squares fit of the source values vs bar-index; m/b in
