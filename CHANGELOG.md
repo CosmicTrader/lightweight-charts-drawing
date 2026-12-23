@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- Arrow mark left and right (`arrow-mark-left`, `arrow-mark-right`): the up and down marks turned sideways, the tip on
+  the point, the text past the stem.
+
 ### Performance
 
 - Off-screen skip: a drawing that cannot reach the pane is neither built nor painted, and one that cannot reach the

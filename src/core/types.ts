@@ -447,6 +447,8 @@ export type DrawingKind =
   | "arrow-marker"
   | "arrow-mark-up"
   | "arrow-mark-down"
+  | "arrow-mark-left"
+  | "arrow-mark-right"
   | "price-label"
   | "flag-mark"
   // 2-point
@@ -620,6 +622,8 @@ type OnePoint =
   | { kind: "cross-line"; points: [DataPoint] }
   | { kind: "arrow-mark-up"; points: [DataPoint] }
   | { kind: "arrow-mark-down"; points: [DataPoint] }
+  | { kind: "arrow-mark-left"; points: [DataPoint] }
+  | { kind: "arrow-mark-right"; points: [DataPoint] }
   | { kind: "price-label"; points: [DataPoint] }
   | { kind: "flag-mark"; points: [DataPoint] }
   | { kind: "text"; points: [DataPoint] }

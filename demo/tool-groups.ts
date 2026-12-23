@@ -102,6 +102,8 @@ export const TOOL_GROUPS: ToolGroup[] = [
       { kind: "arrow", title: "Arrow", placement: "2 clicks" },
       { kind: "arrow-mark-up", title: "Arrow mark up", placement: "1 click" },
       { kind: "arrow-mark-down", title: "Arrow mark down", placement: "1 click" },
+      { kind: "arrow-mark-left", title: "Arrow mark left", placement: "1 click" },
+      { kind: "arrow-mark-right", title: "Arrow mark right", placement: "1 click" },
     ] },
     { header: "Shapes", tools: [
       { kind: "rectangle", title: "Rectangle", placement: "2 clicks" },

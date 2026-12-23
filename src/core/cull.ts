@@ -34,6 +34,8 @@ export const BOUNDED_KINDS: ReadonlySet<string> = new Set([
   "arrow-marker",
   "arrow-mark-up",
   "arrow-mark-down",
+  "arrow-mark-left",
+  "arrow-mark-right",
   "price-label",
   "flag-mark",
   "rectangle",

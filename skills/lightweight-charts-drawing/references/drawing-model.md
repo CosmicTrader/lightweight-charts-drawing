@@ -68,7 +68,7 @@ The number of points is in [tools.md](tools.md) ("Points"). What each point mean
 | Tools | Points |
 |---|---|
 | `horizontal-line`, `horizontal-ray`, `vertical-line`, `cross-line` | the line's price / time (the ray starts at the time) |
-| `arrow-mark-up` / `-down`, `flag-mark`, `price-label`, `font-icon` | the marked point (`font-icon` needs `glyph`) |
+| `arrow-mark-up` / `-down` / `-left` / `-right`, `flag-mark`, `price-label`, `font-icon` | the marked point (`font-icon` needs `glyph`) |
 | `text`, `pin`, `comment`, `signpost` | the text anchor; signpost: the bar, label height in `style.signpostPosition` (% of pane) |
 | `table` | top-left corner; `image`: centre (size in `image`) |
 | `anchored-vwap`, `anchored-volume-profile` | the anchor bar; computed up to the last bar |
