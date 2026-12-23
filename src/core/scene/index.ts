@@ -10,7 +10,6 @@ import type { Drawing } from "../types";
 import type { TableUi } from "../kinds/table";
 import { toolOf } from "../tools";
 import type { Scene, SceneItem } from "./types";
-import { sceneLabeledPolyline } from "./patterns";
 import { sceneArrowMark, sceneArrowMarker, sceneBarsPattern, sceneFlagMark, sceneFontIcon, sceneGhostFeed, scenePriceLabel } from "./markers";
 import { sceneDateAndPriceRange, sceneDateRange, scenePriceRange } from "./ranges";
 import { sceneAnchoredVolumeProfile, sceneAnchoredVwap, sceneFixedRangeVolumeProfile, sceneRegressionTrend } from "./data";
@@ -52,22 +51,6 @@ function buildScene(d: Drawing, pts: Pt[], c: SceneContext): Scene {
       return scenePosition(d, pts, selected, "short", s, coords);
     case "position-forecast":
       return sceneForecast(d, pts, selected, w, s, coords);
-    case "abcd-pattern":
-    case "xabcd-pattern":
-    case "cypher-pattern":
-    case "head-and-shoulders":
-    case "triangle-pattern":
-    case "three-drives-pattern":
-    case "elliott-impulse":
-    case "elliott-correction":
-    case "elliott-triangle":
-    case "elliott-double-combo":
-    case "elliott-triple-combo":
-    case "polyline":
-    case "path":
-    case "brush":
-    case "highlighter":
-      return sceneLabeledPolyline(d, pts, selected, s, coords);
     case "arrow-marker":
       return sceneArrowMarker(pts, selected, s);
     case "arrow-mark-up":

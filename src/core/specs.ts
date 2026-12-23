@@ -11,9 +11,10 @@ import { FIB_TOOLS } from "./tools/fib";
 import { GANN_TOOLS } from "./tools/gann";
 import { LINE_TOOLS } from "./tools/lines";
 import { PANE_LINE_TOOLS } from "./tools/pane-lines";
+import { PATTERN_TOOLS } from "./tools/patterns";
 import { SHAPE_TOOLS } from "./tools/shapes";
 import {
-  BLUE, DEEP_PURPLE, GRAY, MINTY, ORANGE, REGRESSION_LINE_DEFAULTS, SKY, VWAP_BAND_DEFAULTS,
+  BLUE, GRAY, REGRESSION_LINE_DEFAULTS, VWAP_BAND_DEFAULTS,
 } from "./defaults";
 import { DEFAULT_STYLE, type DrawingKind, type DrawingStyle } from "./types";
 
@@ -145,28 +146,23 @@ export const OVERLAY_SPECS: Record<DrawingKind, OverlaySpec> = {
   // 4-point
   "double-curve": SHAPE_TOOLS["double-curve"].spec,
   // N-point pattern / Elliott family (labeled polylines/polygons).
-  // Factories: abcd teal green + white labels; xabcd / cypher blue line +
-  // background @ transparency 85, white labels.
-  "abcd-pattern": { kind: "abcd-pattern", pointCount: 4, preview: "line", isBbox: false, defaults: { color: MINTY, width: 2, textColor: "#ffffff", fontSize: 12 } },
-  "xabcd-pattern": { kind: "xabcd-pattern", pointCount: 5, preview: "line", isBbox: false, defaults: { color: BLUE, width: 2, textColor: "#ffffff", backgroundColor: BLUE, fillBackground: true, transparency: 85, fontSize: 12 } },
-  "cypher-pattern": { kind: "cypher-pattern", pointCount: 5, preview: "line", isBbox: false, defaults: { color: BLUE, width: 2, textColor: "#ffffff", backgroundColor: BLUE, fillBackground: true, transparency: 85, fontSize: 12 } },
-  "head-and-shoulders": { kind: "head-and-shoulders", pointCount: 7, preview: "line", isBbox: false, defaults: { color: MINTY, width: 2, textColor: "#ffffff", fontSize: 12, fillBackground: true, backgroundColor: MINTY, transparency: 85 } },
-  "triangle-pattern": { kind: "triangle-pattern", pointCount: 4, preview: "line", isBbox: false, defaults: { color: DEEP_PURPLE, width: 2, textColor: "#ffffff", fontSize: 12, fillBackground: true, backgroundColor: DEEP_PURPLE, transparency: 85 } },
-  "three-drives-pattern": { kind: "three-drives-pattern", pointCount: 7, preview: "line", isBbox: false, defaults: { color: DEEP_PURPLE, width: 2, textColor: "#ffffff", fontSize: 12 } },
-  "elliott-impulse": { kind: "elliott-impulse", pointCount: 6, preview: "line", isBbox: false, defaults: { color: "#3d85c6", width: 2 } },
-  "elliott-correction": { kind: "elliott-correction", pointCount: 4, preview: "line", isBbox: false, defaults: { color: "#3d85c6", width: 2 } },
-  "elliott-triangle": { kind: "elliott-triangle", pointCount: 6, preview: "line", isBbox: false, defaults: { color: ORANGE, width: 2 } },
-  "elliott-double-combo": { kind: "elliott-double-combo", pointCount: 4, preview: "line", isBbox: false, defaults: { color: "#6aa84f", width: 2 } },
-  "elliott-triple-combo": { kind: "elliott-triple-combo", pointCount: 6, preview: "line", isBbox: false, defaults: { color: "#6aa84f", width: 2 } },
+  "abcd-pattern": PATTERN_TOOLS["abcd-pattern"].spec,
+  "xabcd-pattern": PATTERN_TOOLS["xabcd-pattern"].spec,
+  "cypher-pattern": PATTERN_TOOLS["cypher-pattern"].spec,
+  "head-and-shoulders": PATTERN_TOOLS["head-and-shoulders"].spec,
+  "triangle-pattern": PATTERN_TOOLS["triangle-pattern"].spec,
+  "three-drives-pattern": PATTERN_TOOLS["three-drives-pattern"].spec,
+  "elliott-impulse": PATTERN_TOOLS["elliott-impulse"].spec,
+  "elliott-correction": PATTERN_TOOLS["elliott-correction"].spec,
+  "elliott-triangle": PATTERN_TOOLS["elliott-triangle"].spec,
+  "elliott-double-combo": PATTERN_TOOLS["elliott-double-combo"].spec,
+  "elliott-triple-combo": PATTERN_TOOLS["elliott-triple-combo"].spec,
   // freehand polylines (variable-length, double-click to finalize; pointCount = minimum)
-  polyline: { kind: "polyline", pointCount: 2, preview: "line", isBbox: false, variableLength: true, defaults: { color: SKY, width: 2, fillBackground: true, transparency: 80 } },
-  // Path factory: width 2, no left end, arrow right end.
-  path: { kind: "path", pointCount: 2, preview: "line", isBbox: false, variableLength: true, defaults: { width: 2, leftEnd: 0, rightEnd: 1 } },
+  polyline: PATTERN_TOOLS.polyline.spec,
+  path: PATTERN_TOOLS.path.spec,
   // freehand brushes (drawn with the button held; sampled from pointer-move)
-  // Brush factory: no fill (backgroundColor rgba(0, 188, 212, 0.2) =
-  // cyan at transparency 80), no line ends.
-  brush: { kind: "brush", pointCount: 2, preview: "line", isBbox: false, freehand: true, defaults: { color: SKY, width: 2, fillBackground: false, backgroundColor: SKY, transparency: 80, leftEnd: 0, rightEnd: 0 } },
-  highlighter: { kind: "highlighter", pointCount: 2, preview: "line", isBbox: false, freehand: true, defaults: { color: "#f23645", width: 20 } },
+  brush: PATTERN_TOOLS.brush.spec,
+  highlighter: PATTERN_TOOLS.highlighter.spec,
   // text annotations (inline editor on placement / double-click)
   // Text factory: blue (#2962ff) 14px, no background (rgba(41,98,255,0.25)),
   // no border (#707070), no wrap (200px).

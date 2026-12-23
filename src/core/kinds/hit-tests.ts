@@ -18,7 +18,6 @@ import {
   bboxCorners,
   distToSegment,
   endpointHit,
-  pointInPolygon,
   strokeTolerance,
   type HitResult,
   type Pt,
@@ -26,7 +25,6 @@ import {
 import { toolOf } from "../tools";
 import { background, filled, grabbedWhenSelected, inBox, inRect, inSpan, lineHit, lineTol, nearH, nearV, onOutline, polylineHit, rectangleHit } from "./hit-helpers";
 import { glyphHitTest } from "./_glyph";
-import { elliottLabelLayout } from "./elliott";
 import type { Drawing } from "../types";
 import type { Coords } from "../coords";
 import { withLabelContext } from "../labels";
@@ -184,68 +182,6 @@ function arrowMarkHit(drawing: Drawing, pts: Pt[], cursor: Pt): HitResult | null
   const box = arrowMarkTextBox(drawing, c);
   if (box && inBox(cursor, box)) return { hit: "body" };
   return null;
-}
-
-/** Fib wedge: apex p1, edges interpolated by retracement ratio about the
- *  horizontal through p1. */
-/** Gann squares: the anchors, then the box (levels / fans / arcs cover it). */
-/** Pattern/Elliott family — the filled kinds also register a body hit anywhere
- *  inside the closed polygon. xabcd/cypher fill the two TRIANGLES (X-A-B and
- *  B-C-D), not the closed hull — hit-tested apart. */
-const FILLED_PATTERN_KINDS = new Set<string>([
-  "triangle-pattern",
-]);
-
-function labeledPolylineHit(drawing: Drawing, pts: Pt[], cursor: Pt): HitResult | null {
-  const h = endpointHit(pts, cursor);
-  if (h) return h;
-  const tol = strokeTolerance(drawing.style);
-  for (let i = 1; i < pts.length; i++) {
-    if (distToSegment(cursor.x, cursor.y, pts[i - 1], pts[i]) <= tol) return { hit: "body" };
-  }
-  if (drawing.kind === "xabcd-pattern" || drawing.kind === "cypher-pattern") {
-    if (!filled(drawing)) return null;
-    if (pts.length >= 3 && pointInPolygon(cursor.x, cursor.y, [pts[0], pts[1], pts[2]])) return background();
-    if (pts.length >= 5 && pointInPolygon(cursor.x, cursor.y, [pts[2], pts[3], pts[4]])) return background();
-    return null;
-  }
-  if (FILLED_PATTERN_KINDS.has(drawing.kind) && filled(drawing) && pts.length >= 3 && pointInPolygon(cursor.x, cursor.y, pts)) {
-    return background();
-  }
-  // A closed + filled polyline also hits on its closing side and inside.
-  if (drawing.kind === "polyline" && drawing.closed === true && filled(drawing) && pts.length >= 2) {
-    if (distToSegment(cursor.x, cursor.y, pts[pts.length - 1], pts[0]) <= tol) return { hit: "body" };
-    if (pts.length >= 3 && pointInPolygon(cursor.x, cursor.y, pts)) return background();
-  }
-  return null;
-}
-
-/** Elliott waves: the anchors, then each shown label in the square of its
- *  circle, which grabs its point (a drag moves the point to the cursor), then
- *  the wave line only while it shows. */
-function elliottHit(drawing: Drawing, pts: Pt[], cursor: Pt, selected: boolean): HitResult | null {
-  const h = endpointHit(pts, cursor);
-  if (h) return h;
-  for (const l of elliottLabelLayout(drawing, pts, selected)) {
-    if (inRect(cursor, l.cx - l.radius, l.cy - l.radius, l.cx + l.radius, l.cy + l.radius)) return { hit: "handle", handleIndex: l.index };
-  }
-  if (drawing.style.showWave === false) return null;
-  const tol = strokeTolerance(drawing.style);
-  for (let i = 1; i < pts.length; i++) {
-    if (distToSegment(cursor.x, cursor.y, pts[i - 1], pts[i]) <= tol) return { hit: "body" };
-  }
-  return null;
-}
-
-/** Freehand stroke (brush/highlighter): the sampled path has many vertices, but
- *  only its two endpoints are draggable handles — the rest is body (the whole
- *  stroke moves together). Mirrors how the overlay renders freehand handles. */
-function freehandHit(pts: Pt[], cursor: Pt, tol = hitTolerance()): HitResult | null {
-  if (pts.length === 0) return null;
-  const last = pts.length - 1;
-  const end = endpointHit([pts[0], pts[last]], cursor);
-  if (end?.hit === "handle") return { hit: "handle", handleIndex: end.handleIndex === 0 ? 0 : last };
-  return polylineHit(pts, cursor, tol);
 }
 
 /* ---------- text annotations (the boxes as drawn: kinds/text-tools layouts) ---------- */
@@ -496,24 +432,6 @@ function hitTestKindOf(
     }
     case "anchored-vwap":
       return vwapHit(drawing, pts, cursor, coords);
-    case "elliott-impulse":
-    case "elliott-correction":
-    case "elliott-triangle":
-    case "elliott-double-combo":
-    case "elliott-triple-combo":
-      return elliottHit(drawing, pts, cursor, selected);
-    case "abcd-pattern":
-    case "xabcd-pattern":
-    case "cypher-pattern":
-    case "head-and-shoulders":
-    case "triangle-pattern":
-    case "three-drives-pattern":
-    case "polyline":
-    case "path":
-      return labeledPolylineHit(drawing, pts, cursor);
-    case "brush":
-    case "highlighter":
-      return freehandHit(pts, cursor, tol);
     case "price-range":
       return grabbedWhenSelected(priceRangeHit(drawing, pts, cursor, width), selected);
     case "date-range":
