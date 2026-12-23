@@ -7,15 +7,13 @@
  * when the SelectedToolbar + SettingsDialog ports happen.
  */
 import { CHANNEL_TOOLS } from "./tools/channels";
+import { FIB_TOOLS } from "./tools/fib";
 import { LINE_TOOLS } from "./tools/lines";
 import { PANE_LINE_TOOLS } from "./tools/pane-lines";
 import { SHAPE_TOOLS } from "./tools/shapes";
 import {
-  GRAY, ORANGE, MINTY, SKY, BLUE,
-  DEEP_PURPLE, FIB_LEVEL_DEFAULTS, PITCHFORK_LEVEL_DEFAULTS, GANN_FAN_LEVEL_DEFAULTS, FIB_WEDGE_LEVEL_DEFAULTS,
-  SPEED_FAN_LEVEL_DEFAULTS, TREND_FIB_TIME_LEVEL_DEFAULTS, TREND_FIB_TIME_TREND_DEFAULT, GANN_LEVEL_DEFAULTS, GANN_FAN_DEFAULTS,
-  GANN_ARC_DEFAULTS, SPEED_FAN_GRID_DEFAULT, FIB_TIMEZONE_LEVEL_DEFAULTS, VWAP_BAND_DEFAULTS, SPEED_ARC_LEVEL_DEFAULTS,
-  FIB_CIRCLE_LEVEL_DEFAULTS, GANN_BOX_LEVEL_DEFAULTS, REGRESSION_LINE_DEFAULTS, PITCHFAN_LEVEL_DEFAULTS,
+  BLUE, DEEP_PURPLE, GANN_ARC_DEFAULTS, GANN_BOX_LEVEL_DEFAULTS, GANN_FAN_DEFAULTS, GANN_FAN_LEVEL_DEFAULTS, GANN_LEVEL_DEFAULTS,
+  GRAY, MINTY, ORANGE, PITCHFAN_LEVEL_DEFAULTS, PITCHFORK_LEVEL_DEFAULTS, REGRESSION_LINE_DEFAULTS, SKY, VWAP_BAND_DEFAULTS,
 } from "./defaults";
 import { DEFAULT_STYLE, type DrawingKind, type DrawingStyle } from "./types";
 
@@ -88,26 +86,26 @@ export const OVERLAY_SPECS: Record<DrawingKind, OverlaySpec> = {
   "gann-box": { kind: "gann-box", pointCount: 2, preview: "rect", isBbox: true, defaults: { color: "rgba(21, 56, 153, 0.8)", width: 2, lineStyle: "solid", levels: GANN_BOX_LEVEL_DEFAULTS, vLevels: GANN_BOX_LEVEL_DEFAULTS, showLeftLabels: true, showRightLabels: true, showTopLabels: true, showBottomLabels: true, fillBackground: true, transparency: 80, fillVertBackground: true, vertTransparency: 80, fans: { visible: false, color: "#9C9C9C" }, reverse: false } },
   // Factory: fills default OFF (unlike the retracement family).
   // Fib time zone labels: on, right / bottom.
-  "fib-time-zone": { kind: "fib-time-zone", pointCount: 2, preview: "line", isBbox: false, defaults: { width: 2, levels: FIB_TIMEZONE_LEVEL_DEFAULTS, fillBackground: false, transparency: 80, showLabels: true, horzLabelsAlign: "right", vertLabelsAlign: "bottom" } },
-  "fib-circles": { kind: "fib-circles", pointCount: 2, preview: "line", isBbox: false, defaults: { color: GRAY, width: 2, levels: FIB_CIRCLE_LEVEL_DEFAULTS, fillBackground: true, transparency: 80 } },
-  "fib-speed-resistance-fan": { kind: "fib-speed-resistance-fan", pointCount: 2, preview: "line", isBbox: false, defaults: { width: 2, levels: SPEED_FAN_LEVEL_DEFAULTS, vLevels: SPEED_FAN_LEVEL_DEFAULTS, fillBackground: true, transparency: 80, showLeftLabels: true, showRightLabels: true, showTopLabels: true, showBottomLabels: true, reverse: false, fanGrid: SPEED_FAN_GRID_DEFAULT } },
-  "fib-speed-resistance-arcs": { kind: "fib-speed-resistance-arcs", pointCount: 2, preview: "line", isBbox: false, defaults: { width: 2, levels: SPEED_ARC_LEVEL_DEFAULTS, fillBackground: true, transparency: 80 } },
+  "fib-time-zone": FIB_TOOLS["fib-time-zone"].spec,
+  "fib-circles": FIB_TOOLS["fib-circles"].spec,
+  "fib-speed-resistance-fan": FIB_TOOLS["fib-speed-resistance-fan"].spec,
+  "fib-speed-resistance-arcs": FIB_TOOLS["fib-speed-resistance-arcs"].spec,
   // Factory: cyan (#00bcd4), 2px.
-  "fib-spiral": { kind: "fib-spiral", pointCount: 2, preview: "line", isBbox: false, defaults: { color: SKY, width: 2 } },
+  "fib-spiral": FIB_TOOLS["fib-spiral"].spec,
   // Trend-based fib time (3 clicks), Gann square fixed / Gann square (2
   // clicks), Sector = projection (3 clicks, wedge model, one level).
-  "trend-based-fib-time": { kind: "trend-based-fib-time", pointCount: 3, preview: "line", isBbox: false, defaults: { width: 2, levels: TREND_FIB_TIME_LEVEL_DEFAULTS, fibTrendLine: TREND_FIB_TIME_TREND_DEFAULT, fillBackground: true, transparency: 80, showLabels: true, horzLabelsAlign: "right", vertLabelsAlign: "bottom" } },
+  "trend-based-fib-time": FIB_TOOLS["trend-based-fib-time"].spec,
   "gann-square-fixed": { kind: "gann-square-fixed", pointCount: 2, preview: "line", isBbox: false, defaults: { width: 2, gannLevels: GANN_LEVEL_DEFAULTS, gannFans: GANN_FAN_DEFAULTS, gannArcs: GANN_ARC_DEFAULTS, fillBackground: true, transparency: 80, reverse: false } },
   "gann-square": { kind: "gann-square", pointCount: 2, preview: "line", isBbox: false, defaults: { width: 2, gannLevels: GANN_LEVEL_DEFAULTS, gannFans: GANN_FAN_DEFAULTS, gannArcs: GANN_ARC_DEFAULTS, fillBackground: true, transparency: 80, reverse: false, showLabels: true, labelFontSize: 12 } },
   sector: SHAPE_TOOLS.sector.spec,
-  "fib-wedge": { kind: "fib-wedge", pointCount: 3, preview: "line", isBbox: false, defaults: { width: 2, levels: FIB_WEDGE_LEVEL_DEFAULTS, fillBackground: true, transparency: 80 } },
+  "fib-wedge": FIB_TOOLS["fib-wedge"].spec,
   pitchfan: { kind: "pitchfan", pointCount: 3, preview: "line", isBbox: false, defaults: { color: "#f23645", width: 2, levels: PITCHFAN_LEVEL_DEFAULTS, fillBackground: true, transparency: 80 } },
   // Factories: cyclic #80ccdb 2px; sine #159980 1px; time-cycles #159980
   // with the green fill (#6aa84f) on by default.
   "cyclic-lines": SHAPE_TOOLS["cyclic-lines"].spec,
   "sine-line": SHAPE_TOOLS["sine-line"].spec,
   "time-cycles": SHAPE_TOOLS["time-cycles"].spec,
-  "fib-retracement": { kind: "fib-retracement", pointCount: 2, preview: "line", isBbox: false, hotkey: "Alt + F", defaults: { width: 2, levels: FIB_LEVEL_DEFAULTS, fillBackground: true, transparency: 80 } },
+  "fib-retracement": FIB_TOOLS["fib-retracement"].spec,
   // Arrow: the trend line with an arrow as `rightEnd`. Factory text: #2962FF,
   // 14px, centre / bottom.
   arrow: LINE_TOOLS.arrow.spec,
@@ -132,13 +130,13 @@ export const OVERLAY_SPECS: Record<DrawingKind, OverlaySpec> = {
   triangle: SHAPE_TOOLS.triangle.spec,
   "parallel-channel": CHANNEL_TOOLS["parallel-channel"].spec,
   pitchfork: { kind: "pitchfork", pointCount: 3, preview: "line", isBbox: false, defaults: { color: "#f23645", width: 2, levels: PITCHFORK_LEVEL_DEFAULTS, fillBackground: true, transparency: 80 } },
-  "trend-based-fib-extension": { kind: "trend-based-fib-extension", pointCount: 3, preview: "line", isBbox: false, defaults: { width: 2, levels: FIB_LEVEL_DEFAULTS, fillBackground: true, transparency: 80 } },
+  "trend-based-fib-extension": FIB_TOOLS["trend-based-fib-extension"].spec,
   "disjoint-channel": CHANNEL_TOOLS["disjoint-channel"].spec,
   "flat-top-bottom": CHANNEL_TOOLS["flat-top-bottom"].spec,
   "schiff-pitchfork": { kind: "schiff-pitchfork", pointCount: 3, preview: "line", isBbox: false, defaults: { color: "#f23645", width: 2, levels: PITCHFORK_LEVEL_DEFAULTS, fillBackground: true, transparency: 80 } },
   "modified-schiff-pitchfork": { kind: "modified-schiff-pitchfork", pointCount: 3, preview: "line", isBbox: false, defaults: { color: "#f23645", width: 2, levels: PITCHFORK_LEVEL_DEFAULTS, fillBackground: true, transparency: 80 } },
   "inside-pitchfork": { kind: "inside-pitchfork", pointCount: 3, preview: "line", isBbox: false, defaults: { color: "#f23645", width: 2, levels: PITCHFORK_LEVEL_DEFAULTS, fillBackground: true, transparency: 80 } },
-  "fib-channel": { kind: "fib-channel", pointCount: 3, preview: "line", isBbox: false, defaults: { width: 2, levels: FIB_LEVEL_DEFAULTS, fillBackground: true, transparency: 80, showPrices: true, showCoeffs: true, fibLevelsAsPercents: false, labelFontSize: 12, horzLabelsAlign: "left", vertLabelsAlign: "middle" } },
+  "fib-channel": FIB_TOOLS["fib-channel"].spec,
   "rotated-rectangle": SHAPE_TOOLS["rotated-rectangle"].spec,
   // Bezier factory: fill off by default, blue back @ 50.
   curve: SHAPE_TOOLS.curve.spec,

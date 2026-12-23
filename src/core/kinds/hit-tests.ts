@@ -24,26 +24,20 @@ import {
   type Pt,
 } from "../_shared";
 import { toolOf } from "../tools";
-import { background, filled, grabbedWhenSelected, inBand, inBox, inRect, inSpan, lineHit, lineTol, nearH, nearV, onEllipse, onOutline, polylineHit, rectangleHit, sampledHit, extendHitSeg } from "./hit-helpers";
-import { spiralSamples } from "./samples";
+import { background, filled, grabbedWhenSelected, inBand, inBox, inRect, inSpan, lineHit, lineTol, nearH, nearV, onEllipse, onOutline, polylineHit, rectangleHit } from "./hit-helpers";
 import { glyphHitTest } from "./_glyph";
 import { elliottLabelLayout } from "./elliott";
 import type { Drawing } from "../types";
-import { FIB_TREND_LINE_DEFAULT, GANN_ARC_DEFAULTS, GANN_FAN_DEFAULTS, GANN_LEVEL_DEFAULTS, TREND_FIB_TIME_LEVEL_DEFAULTS } from "../defaults";
-import { FIB_CIRCLE_LEVEL_DEFAULTS, FIB_LEVEL_DEFAULTS, FIB_TIMEZONE_LEVEL_DEFAULTS, FIB_WEDGE_LEVEL_DEFAULTS, GANN_FAN_LEVEL_DEFAULTS, PITCHFORK_LEVEL_DEFAULTS, SPEED_ARC_LEVEL_DEFAULTS, SPEED_FAN_LEVEL_DEFAULTS } from "../defaults";
+import { GANN_ARC_DEFAULTS, GANN_FAN_DEFAULTS, GANN_FAN_LEVEL_DEFAULTS, GANN_LEVEL_DEFAULTS, PITCHFORK_LEVEL_DEFAULTS } from "../defaults";
 import type { Coords } from "../coords";
 import { withLabelContext } from "../labels";
 import { positionAnchors } from "./position";
 import { gannArcs, gannBox, gannFanLines, gannFrame, gannLevelLines } from "./gann-square";
 import { gannBoxGeom } from "./gann-box";
-import { FIB_CIRCLE_LEGACY_LEVELS, fibLevelGeom } from "./fib-levels";
-import { activeLevels, levelWidth } from "../scene/levels";
 import { gannFanDir } from "./gann-fan";
 import { pitchforkExtendRight, pitchforkGeom } from "./pitchfork";
-import { trendFibTimeLevels } from "./fib-time";
 import { priceNoteLabel } from "./price-note";
 import { anchoredVpBox, fixedVpBox, forecastArcSamples, regressionScreenLines, vwapBandLine, vwapScreenSeries } from "./data-series";
-import { extendRay, speedFanGeometry } from "./speed-fan";
 import { barsPatternGeometry } from "./bars-pattern";
 import { arrowMarkBounds, arrowMarkDir, arrowMarkTextBox } from "./arrow-mark";
 import { tableAnchors, tableEdgeIndex, tableHitCell, tableLayout } from "./table";
@@ -86,31 +80,6 @@ function horizontalRayHit(pts: Pt[], cursor: Pt, tol = hitTolerance()): HitResul
     return { hit: "body" };
   }
   return null;
-}
-
-/** Fib retracement / trend-based fib extension (#40): the visible level lines
- *  (kinds/fib-levels, as drawn) and the trend line are the body; the band
- *  between the outermost levels is a background hit while the fill is on
- *  (like the fib channel), so a mouse press between the lines pans the chart. */
-function fibLevelsHit(drawing: Drawing, pts: Pt[], cursor: Pt, width: number, coords: Coords | null): HitResult | null {
-  const h = endpointHit(pts, cursor);
-  if (h) return h;
-  const s = drawing.style;
-  const g = fibLevelGeom(drawing, pts, width, coords);
-  if (!g) return null;
-  const ys: number[] = [];
-  for (const lvl of activeLevels(s, FIB_LEVEL_DEFAULTS)) {
-    const y = g.yOf(lvl.coeff);
-    if (nearH(cursor, y, g.left, g.right, lineTol(s, levelWidth(lvl, s)))) return { hit: "body" };
-    ys.push(y);
-  }
-  const tl = s.fibTrendLine ?? FIB_TREND_LINE_DEFAULT;
-  if (tl.visible) {
-    const legs: [Pt, Pt][] = drawing.kind === "trend-based-fib-extension" ? [[pts[0], pts[1]], [pts[1], pts[2]]] : [[pts[0], pts[1]]];
-    for (const [p, q] of legs) if (distToSegment(cursor.x, cursor.y, p, q) <= lineTol(s, tl.width)) return { hit: "body" };
-  }
-  if (!filled(drawing) || ys.length < 2) return null;
-  return inSpan(cursor, g.left, Math.min(...ys), g.right, Math.max(...ys)) ? background() : null;
 }
 
 /** Position tool: 4 virtual anchors — 0 = entry (free), 1 = close
@@ -185,79 +154,6 @@ function gannFanHit(drawing: Drawing, pts: Pt[], cursor: Pt, width: number, heig
     if (distToSegment(cursor.x, cursor.y, a, e) <= hitTolerance()) return { hit: "body" };
   }
   return null;
-}
-
-/** Fib time zone: vertical lines at level-coeff multiples of the p0→p1 x
- *  distance (11 Fibonacci-sequence levels), plus the anchor connector. */
-function fibTimeZoneHit(drawing: Drawing, pts: Pt[], cursor: Pt, tol: number): HitResult | null {
-  const h = endpointHit(pts, cursor);
-  if (h) return h;
-  const unit = pts[1].x - pts[0].x;
-  const levels = (drawing.style.levels ?? FIB_TIMEZONE_LEVEL_DEFAULTS).filter((l) => l.visible);
-  for (const lvl of levels) {
-    if (Math.abs(cursor.x - (pts[0].x + unit * lvl.coeff)) <= Math.max(tol, (lvl.width ?? 1) / 2 + 2)) {
-      return { hit: "body" };
-    }
-  }
-  if (distToSegment(cursor.x, cursor.y, pts[0], pts[1]) <= tol) return { hit: "body" };
-  return null;
-}
-
-/** Fib circles (#40): the rings (and the trend line) are the body; inside the
- *  outermost ring is a background hit while the fill is on, so a mouse press
- *  between the rings pans the chart. Legacy entries (fmt 1): fixed rings
- *  around p0, no fill. */
-function fibCirclesHit(drawing: Drawing, pts: Pt[], cursor: Pt): HitResult | null {
-  const h = endpointHit(pts, cursor);
-  if (h) return h;
-  const s = drawing.style;
-  const [a, b] = pts;
-  if (drawing.fmt !== 2) {
-    const r = Math.hypot(b.x - a.x, b.y - a.y);
-    const d = Math.hypot(cursor.x - a.x, cursor.y - a.y);
-    const tol = strokeTolerance(s);
-    if (FIB_CIRCLE_LEGACY_LEVELS.some((k) => Math.abs(d - r * k) <= tol)) return { hit: "body" };
-    return distToSegment(cursor.x, cursor.y, a, b) <= hitTolerance() ? { hit: "body" } : null;
-  }
-  // Model: ellipses centred on the p0-p1 midpoint, half-axes x coeff.
-  const cx = (a.x + b.x) / 2;
-  const cy = (a.y + b.y) / 2;
-  const hx = Math.abs(b.x - a.x) / 2;
-  const hy = Math.abs(b.y - a.y) / 2;
-  const dx = cursor.x - cx;
-  const dy = cursor.y - cy;
-  const levels = (s.levels ?? FIB_CIRCLE_LEVEL_DEFAULTS).filter((l) => l.visible);
-  for (const lvl of levels) {
-    if (onEllipse(dx, dy, hx * lvl.coeff, hy * lvl.coeff, lineTol(s, levelWidth(lvl, s)))) return { hit: "body" };
-  }
-  const tl = s.fibTrendLine ?? FIB_TREND_LINE_DEFAULT;
-  if (tl.visible && distToSegment(cursor.x, cursor.y, a, b) <= lineTol(s, tl.width)) return { hit: "body" };
-  if (!filled(drawing) || levels.length === 0) return null;
-  const k = Math.max(...levels.map((l) => l.coeff));
-  return hx * k > 0 && hy * k > 0 && (dx / (hx * k)) ** 2 + (dy / (hy * k)) ** 2 <= 1 ? background() : null;
-}
-
-/** Fib channel: level k = segment p0→p1 moved by coeff·(p2 − p0); the
- *  band between the lowest and highest visible level is a background hit,
- *  plus each level line. */
-function fibChannelHit(drawing: Drawing, pts: Pt[], cursor: Pt, tol: number, width: number, height: number): HitResult | null {
-  const h = endpointHit(pts, cursor);
-  if (h) return h;
-  const [a, b, c] = pts;
-  if (!c) return distToSegment(cursor.x, cursor.y, a, b) <= tol ? { hit: "body" } : null;
-  const s = drawing.style;
-  const n = { x: c.x - a.x, y: c.y - a.y };
-  const coeffs = (s.levels ?? FIB_LEVEL_DEFAULTS).filter((l) => l.visible).map((l) => l.coeff);
-  if (coeffs.length === 0) return null;
-  const big = (width + height) * 2;
-  for (const k of coeffs) {
-    const [p, q] = extendHitSeg({ x: a.x + n.x * k, y: a.y + n.y * k }, { x: b.x + n.x * k, y: b.y + n.y * k }, !!s.extendLeft, !!s.extendRight, big);
-    if (distToSegment(cursor.x, cursor.y, p, q) <= tol) return { hit: "body" };
-  }
-  // The band between the lowest and highest visible level when the
-  // background is on.
-  if (s.fillBackground === false) return null;
-  return inBand(cursor, a, b, n, Math.min(...coeffs), Math.max(...coeffs), !!s.extendLeft, !!s.extendRight) ? background() : null;
 }
 
 /** Range tools (#40): the drawn lines are the body (price range: the two price
@@ -348,28 +244,6 @@ function arrowMarkHit(drawing: Drawing, pts: Pt[], cursor: Pt): HitResult | null
   return null;
 }
 
-function speedFanHit(drawing: Drawing, pts: Pt[], cursor: Pt, width: number, coords: Coords | null): HitResult | null {
-  const h = endpointHit(pts, cursor);
-  if (h) return h;
-  const [a, b] = pts;
-  // Rays: p0 through every price level (on p1's bar) and every time level
-  // (on p1's price), extended.
-  const g = speedFanGeometry(drawing, pts, coords, SPEED_FAN_LEVEL_DEFAULTS);
-  const size = Math.max(width, Math.abs(b.y - a.y) + Math.max(a.y, b.y));
-  const targets: Pt[] = [...g.h.map((l) => ({ x: b.x, y: l.y })), ...g.v.map((l) => ({ x: l.x, y: b.y }))];
-  for (const t of targets) {
-    const far = extendRay(a, t, width, size);
-    if (distToSegment(cursor.x, cursor.y, a, far) <= hitTolerance()) return { hit: "body" };
-  }
-  // Box edges.
-  const c2 = { x: b.x, y: a.y };
-  const c3 = { x: a.x, y: b.y };
-  for (const [u, v] of [[a, c2], [c2, b], [b, c3], [c3, a]] as [Pt, Pt][]) {
-    if (distToSegment(cursor.x, cursor.y, u, v) <= hitTolerance()) return { hit: "body" };
-  }
-  return null;
-}
-
 /** Fib wedge: apex p1, edges interpolated by retracement ratio about the
  *  horizontal through p1. */
 /** Pitchfan: rays from p0 through the median point + mid ± half·coeff. */
@@ -394,21 +268,6 @@ function pitchfanHit(drawing: Drawing, pts: Pt[], cursor: Pt, width: number): Hi
     if (distToSegment(cursor.x, cursor.y, p0, e) <= hitTolerance()) return { hit: "body" };
   }
   if (distToSegment(cursor.x, cursor.y, p1, p2) <= hitTolerance()) return { hit: "body" };
-  return null;
-}
-
-/** Trend-based fib time: the anchors, the trend lines and every visible
- *  level line (kinds/fib-time.ts). */
-function trendFibTimeHit(drawing: Drawing, pts: Pt[], cursor: Pt, tol: number, coords: Coords | null): HitResult | null {
-  const h = endpointHit(pts, cursor);
-  if (h) return h;
-  const [a, b, c] = pts;
-  if (distToSegment(cursor.x, cursor.y, a, b) <= tol) return { hit: "body" };
-  if (c && distToSegment(cursor.x, cursor.y, b, c) <= tol) return { hit: "body" };
-  const levels = (drawing.style.levels ?? TREND_FIB_TIME_LEVEL_DEFAULTS).filter((l) => l.visible);
-  for (const l of trendFibTimeLevels(drawing, pts, coords, levels)) {
-    if (Math.abs(cursor.x - l.x) <= Math.max(tol, (l.width ?? 1) / 2 + 2)) return { hit: "body" };
-  }
   return null;
 }
 
@@ -465,56 +324,6 @@ function gannBoxHit(drawing: Drawing, pts: Pt[], cursor: Pt, coords: Coords | nu
   if (s.fillVertBackground !== false && xs.length >= 2 && inSpan(cursor, Math.min(...xs), g.top, Math.max(...xs), g.bottom)) return background();
   return null;
 }
-
-function wedgeHit(drawing: Drawing, pts: Pt[], cursor: Pt): HitResult | null {
-  const h = endpointHit(pts, cursor);
-  if (h) return h;
-  const [p0, p1, p2raw] = pts;
-  if (!p2raw) return null;
-  const len1 = Math.hypot(p1.x - p0.x, p1.y - p0.y);
-  if (len1 < 1e-6) return null;
-  const a1 = Math.atan2(p1.y - p0.y, p1.x - p0.x);
-  const a2 = Math.atan2(p2raw.y - p0.y, p2raw.x - p0.x);
-  const p2 = { x: p0.x + Math.cos(a2) * len1, y: p0.y + Math.sin(a2) * len1 };
-  if (distToSegment(cursor.x, cursor.y, p0, p1) <= hitTolerance()) return { hit: "body" };
-  if (distToSegment(cursor.x, cursor.y, p0, p2) <= hitTolerance()) return { hit: "body" };
-  // Level arcs: radius within tolerance of coeff·edge AND angle inside the sweep.
-  let sweep = a2 - a1;
-  while (sweep > Math.PI) sweep -= 2 * Math.PI;
-  while (sweep < -Math.PI) sweep += 2 * Math.PI;
-  const r = Math.hypot(cursor.x - p0.x, cursor.y - p0.y);
-  let ang = Math.atan2(cursor.y - p0.y, cursor.x - p0.x) - a1;
-  while (ang > Math.PI) ang -= 2 * Math.PI;
-  while (ang < -Math.PI) ang += 2 * Math.PI;
-  const inSweep = sweep >= 0 ? ang >= -0.05 && ang <= sweep + 0.05 : ang <= 0.05 && ang >= sweep - 0.05;
-  if (inSweep) {
-    const levels = (drawing.style.levels ?? FIB_WEDGE_LEVEL_DEFAULTS).filter((l) => l.visible);
-    for (const lvl of levels) {
-      if (Math.abs(r - len1 * lvl.coeff) <= hitTolerance()) return { hit: "body" };
-    }
-  }
-  return null;
-}
-
-/** Fib speed-resistance arcs: concentric forward half-arcs at unit×ratio radii. */
-function arcsHit(drawing: Drawing, pts: Pt[], cursor: Pt): HitResult | null {
-  const h = endpointHit(pts, cursor);
-  if (h) return h;
-  const [c, edge] = pts;
-  const unit = Math.hypot(edge.x - c.x, edge.y - c.y);
-  if (unit < 1e-6) return null;
-  // Geometry: half circles cut by the horizontal through p0, opening
-  // toward p1's vertical side — the cursor must be on that side.
-  const dir = edge.y >= c.y ? 1 : -1;
-  if ((cursor.y - c.y) * dir < -hitTolerance()) return null;
-  const dist = Math.hypot(cursor.x - c.x, cursor.y - c.y);
-  const levels = (drawing.style.levels ?? SPEED_ARC_LEVEL_DEFAULTS).filter((l) => l.visible);
-  for (const lvl of levels) {
-    if (Math.abs(dist - unit * lvl.coeff) <= hitTolerance()) return { hit: "body" };
-  }
-  return null;
-}
-
 
 /** Pattern/Elliott family — the filled kinds also register a body hit anywhere
  *  inside the closed polygon. xabcd/cypher fill the two TRIANGLES (X-A-B and
@@ -754,25 +563,11 @@ function hitTestKindOf(
       return gannBoxHit(drawing, pts, cursor, coords);
     case "gann-fan":
       return gannFanHit(drawing, pts, cursor, width, height);
-    case "fib-time-zone":
-      return fibTimeZoneHit(drawing, pts, cursor, tol);
-    case "fib-circles":
-      return fibCirclesHit(drawing, pts, cursor);
-    case "fib-speed-resistance-fan":
-      return speedFanHit(drawing, pts, cursor, width, coords);
     case "pitchfan":
       return pitchfanHit(drawing, pts, cursor, width);
-    case "fib-wedge":
-      return wedgeHit(drawing, pts, cursor);
-    case "trend-based-fib-time":
-      return trendFibTimeHit(drawing, pts, cursor, tol, coords);
     case "gann-square-fixed":
     case "gann-square":
       return gannSquareHit(drawing, pts, cursor);
-    case "fib-speed-resistance-arcs":
-      return arcsHit(drawing, pts, cursor);
-    case "fib-spiral":
-      return sampledHit(spiralSamples(pts[0], pts[1], !!drawing.style.counterclockwise), pts, cursor, tol);
     case "text": {
       // Text: the box; with word wrap (selected) the right-middle anchor
       // (index 1) sets the wrap width.
@@ -869,11 +664,6 @@ function hitTestKindOf(
     case "modified-schiff-pitchfork":
     case "inside-pitchfork":
       return pitchforkHit(drawing, pts, cursor, width, height);
-    case "fib-channel":
-      return fibChannelHit(drawing, pts, cursor, tol, width, height);
-    case "trend-based-fib-extension":
-    case "fib-retracement":
-      return fibLevelsHit(drawing, pts, cursor, width, coords);
     case "price-range":
       return grabbedWhenSelected(priceRangeHit(drawing, pts, cursor, width), selected);
     case "date-range":

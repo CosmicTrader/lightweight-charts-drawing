@@ -10,10 +10,7 @@ import type { Drawing } from "../types";
 import type { TableUi } from "../kinds/table";
 import { toolOf } from "../tools";
 import type { Scene, SceneItem } from "./types";
-import {
-  sceneFib, sceneFibChannel, sceneFibCircles, sceneFibExtension, sceneFibSpeedArcs, sceneFibSpeedFan, sceneFibSpiral, sceneFibTimeZone, sceneFibWedge,
-  scenePitchfan, sceneTrendBasedFibTime,
-} from "./fib";
+import { scenePitchfan } from "./fib";
 import { sceneGannBox, sceneGannFan, sceneGannSquare, scenePitchfork } from "./gann";
 import { sceneLabeledPolyline } from "./patterns";
 import { sceneArrowMark, sceneArrowMarker, sceneBarsPattern, sceneFlagMark, sceneFontIcon, sceneGhostFeed, scenePriceLabel } from "./markers";
@@ -57,26 +54,6 @@ function buildScene(d: Drawing, pts: Pt[], c: SceneContext): Scene {
       return scenePosition(d, pts, selected, "short", s, coords);
     case "position-forecast":
       return sceneForecast(d, pts, selected, w, s, coords);
-    case "fib-retracement":
-      return sceneFib(d, pts, selected, w, s, coords);
-    case "trend-based-fib-extension":
-      return sceneFibExtension(d, pts, selected, w, s, coords);
-    case "fib-channel":
-      return sceneFibChannel(d, pts, selected, s, coords, w, h);
-    case "trend-based-fib-time":
-      return sceneTrendBasedFibTime(d, pts, selected, h, s, coords);
-    case "fib-time-zone":
-      return sceneFibTimeZone(pts, selected, h, s);
-    case "fib-circles":
-      return sceneFibCircles(d, pts, selected, s);
-    case "fib-speed-resistance-fan":
-      return sceneFibSpeedFan(d, pts, selected, w, h, s, coords);
-    case "fib-speed-resistance-arcs":
-      return sceneFibSpeedArcs(pts, selected, s);
-    case "fib-spiral":
-      return sceneFibSpiral(pts, selected, w, h, s);
-    case "fib-wedge":
-      return sceneFibWedge(pts, selected, s);
     case "pitchfan":
       return scenePitchfan(pts, selected, w, s);
     case "pitchfork":

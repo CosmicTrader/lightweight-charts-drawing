@@ -72,17 +72,6 @@ export function lineHit(pts: Pt[], cursor: Pt, tol = hitTolerance()): HitResult 
   return null;
 }
 
-/** A segment continued past its ends to beyond the pane (extend left /
- *  right: the extended part hits like the line). */
-export function extendHitSeg(l: Pt, r: Pt, extL: boolean, extR: boolean, big: number): [Pt, Pt] {
-  const dx = r.x - l.x, dy = r.y - l.y;
-  const len = Math.hypot(dx, dy) || 1;
-  return [
-    extL ? { x: l.x - (dx / len) * big, y: l.y - (dy / len) * big } : l,
-    extR ? { x: r.x + (dx / len) * big, y: r.y + (dy / len) * big } : r,
-  ];
-}
-
 /** Cursor inside the band a + u·(b − a) + v·n, v in [lo, hi], u in [0, 1]
  *  (or open on an extended side). */
 export function inBand(cursor: Pt, a: Pt, b: Pt, n: Pt, lo: number, hi: number, extL: boolean, extR: boolean): boolean {
