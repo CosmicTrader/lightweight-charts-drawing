@@ -10,7 +10,7 @@ import type { Coords } from "../coords";
 import { labelOrDefault } from "../labels";
 import { shortText, volumeText } from "../numbers";
 import type { Drawing, DrawingStyle, RegressionLine } from "../types";
-import { REGRESSION_LINE_DEFAULTS, volumeProfileStyle } from "../specs";
+import { REGRESSION_LINE_DEFAULTS, volumeProfileStyle } from "../defaults";
 import { anchoredVpBox, fixedVpBox, regressionScreenLines, vwapBandLine, vwapScreenSeries } from "../kinds/data-series";
 import type { Scene, SceneItem } from "./types";
 import { levelFillOpacity } from "./levels";

@@ -12,7 +12,7 @@ import { barDirections, buildProfile, ltfForSpan, lowerBound, profileLevels, typ
 import type { Drawing, DrawingStyle, LevelDef, RegressionLine } from "../types";
 import type { Time } from "lightweight-charts";
 import { timeToSec, type Pt } from "../_shared";
-import { VWAP_BAND_DEFAULTS, VWAP_BAND_LINE_DEFAULTS, volumeProfileStyle } from "../specs";
+import { VWAP_BAND_DEFAULTS, VWAP_BAND_LINE_DEFAULTS, volumeProfileStyle } from "../defaults";
 
 /** Bars whose time falls within [aSec, bSec] (order-insensitive). Bars are in time order, so the first one is found by
  *  halving and only those in the span are read: a drawing's scene is built on every frame, however many bars are loaded. */

@@ -4,7 +4,7 @@
  */
 import type { Pt } from "../_shared";
 import type { Drawing } from "../types";
-import { ELLIOTT_DEFAULT_DEGREE } from "../specs";
+import { ELLIOTT_DEFAULT_DEGREE } from "../defaults";
 
 /** Degree 0 (Supermillennium) … 14 (Minuscule), factory 7 (Intermediate).
  *  With t = 14 − degree: label group = floor(t / 3), decoration = none /

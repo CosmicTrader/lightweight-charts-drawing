@@ -13,7 +13,7 @@ import {
   FIB_CIRCLE_LEVEL_DEFAULTS, FIB_LEVEL_DEFAULTS, FIB_TIMEZONE_LEVEL_DEFAULTS, FIB_TREND_LINE_DEFAULT, FIB_WEDGE_LEVEL_DEFAULTS,
   FIB_WEDGE_TREND_LINE_DEFAULT, PITCHFORK_LEVEL_DEFAULTS, SPEED_ARC_LEVEL_DEFAULTS, SPEED_FAN_GRID_DEFAULT, SPEED_FAN_LEVEL_DEFAULTS,
   TREND_FIB_TIME_LEVEL_DEFAULTS, TREND_FIB_TIME_TREND_DEFAULT,
-} from "../specs";
+} from "../defaults";
 import { textLayout } from "../kinds/text-layout";
 import { fibCoeffText, fibLevelLabel, fibLevelText } from "../kinds/fib-labels";
 import { trendFibTimeLevels } from "../kinds/fib-time";

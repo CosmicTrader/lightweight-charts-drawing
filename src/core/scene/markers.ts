@@ -6,7 +6,7 @@
 import { bboxCorners, HANDLE_RADIUS, HIT_TOLERANCE, strokeTolerance, timeToSec, type Pt } from "../_shared";
 import type { Coords } from "../coords";
 import type { Drawing, DrawingStyle } from "../types";
-import { GHOST_CANDLE_DEFAULTS } from "../specs";
+import { GHOST_CANDLE_DEFAULTS } from "../defaults";
 import { arrowMarkTextBox, type ArrowMarkDir } from "../kinds/arrow-mark";
 import { barsPatternGeometry } from "../kinds/bars-pattern";
 import { priceLabelLayout, priceLabelPath, priceLabelText } from "../kinds/text-tools";
