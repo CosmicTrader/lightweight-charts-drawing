@@ -30,3 +30,6 @@ coverage/
 
 # Port notes (local only)
 docs/port-opentrader/
+
+# Bench: headless Chrome profile of bench/run.sh
+bench/.chrome/

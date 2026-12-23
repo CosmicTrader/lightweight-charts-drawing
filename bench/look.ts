@@ -8,7 +8,9 @@
  * meant to keep every tool's look (a faster renderer, a tool moved onto the
  * building blocks) can show it did. Each tool is also painted alone and its
  * pixels hashed, so the list names exactly the tools whose look changed,
- * whatever overlaps their cell. Same machine and browser for both runs:
+ * whatever overlaps their cell. `?fields=extendLeft,extendRight` also lists,
+ * for each boolean style field, the tools whose scene changes when it is
+ * switched (the tools that honour it). Same machine and browser for both runs:
  * fonts and anti-aliasing differ between machines.
  */
 import { CandlestickSeries, createChart, type Time } from "lightweight-charts";
@@ -94,6 +96,19 @@ async function main(): Promise<void> {
     hashes.set(d.kind, (h >>> 0).toString(16).padStart(8, "0"));
   }
   held.list = all;
+  // Which tools honour each boolean style field: the scene with it off and on.
+  for (const field of (params.get("fields") ?? "").split(",").filter(Boolean)) {
+    const honour: string[] = [];
+    for (const d of all) {
+      const sceneWith = (v: boolean) => {
+        held.list = [{ ...d, style: { ...d.style, [field]: v } }];
+        return JSON.stringify(dm.scenes(W, H).map((x) => x.scene));
+      };
+      if (sceneWith(false) !== sceneWith(true)) honour.push(d.kind);
+    }
+    held.list = all;
+    lines.push(`honours ${field} (${honour.length}): ${honour.join(", ")}`);
+  }
   const ref = params.get("ref");
   if (ref) {
     const img = new Image();
