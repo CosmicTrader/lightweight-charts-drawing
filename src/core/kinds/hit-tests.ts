@@ -43,7 +43,7 @@ import { rectangleTextLayout } from "./rectangle-text";
 import { anchoredVpBox, fixedVpBox, forecastArcSamples, regressionScreenLines, vwapBandLine, vwapScreenSeries } from "./data-series";
 import { extendRay, speedFanGeometry } from "./speed-fan";
 import { barsPatternGeometry } from "./bars-pattern";
-import { arrowMarkTextBox } from "./arrow-mark";
+import { arrowMarkBounds, arrowMarkDir, arrowMarkTextBox } from "./arrow-mark";
 import { tableAnchors, tableEdgeIndex, tableHitCell, tableLayout } from "./table";
 import { imageAnchors, imageBox } from "./images";
 import { signpostLayout } from "./signpost";
@@ -683,12 +683,12 @@ function barsPatternHit(drawing: Drawing, pts: Pt[], cursor: Pt, coords: Coords 
 
 /** Arrow mark hit box: 19.5px wide, from the tip 22px along the arrow
  *  (up: below the point, down: above); the anchor first. */
-function arrowMarkHit(drawing: Drawing, pts: Pt[], cursor: Pt, dir: "up" | "down"): HitResult | null {
+function arrowMarkHit(drawing: Drawing, pts: Pt[], cursor: Pt): HitResult | null {
   const h = endpointHit(pts, cursor);
   if (h) return h;
   const c = pts[0];
-  const top = dir === "up" ? c.y : c.y - 22;
-  if (inRect(cursor, c.x - 9.75, top, c.x + 9.75, top + 22)) return { hit: "body" };
+  const b = arrowMarkBounds(arrowMarkDir(drawing.kind) ?? "up", c);
+  if (inRect(cursor, b.left, b.top, b.right, b.bottom)) return { hit: "body" };
   // The text: inside its box.
   const box = arrowMarkTextBox(drawing, c);
   if (box && inBox(cursor, box)) return { hit: "body" };
@@ -1239,7 +1239,9 @@ function hitTestKindOf(
       return crossLineHit(pts, cursor, tol);
     case "arrow-mark-up":
     case "arrow-mark-down":
-      return arrowMarkHit(drawing, pts, cursor, drawing.kind === "arrow-mark-up" ? "up" : "down");
+    case "arrow-mark-left":
+    case "arrow-mark-right":
+      return arrowMarkHit(drawing, pts, cursor);
     case "font-icon":
       return glyphHitTest(pts, cursor);
     case "table": {

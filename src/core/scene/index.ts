@@ -181,6 +181,10 @@ function buildScene(d: Drawing, pts: Pt[], c: SceneContext): Scene {
       return sceneArrowMark(d, pts, selected, s, "up");
     case "arrow-mark-down":
       return sceneArrowMark(d, pts, selected, s, "down");
+    case "arrow-mark-left":
+      return sceneArrowMark(d, pts, selected, s, "left");
+    case "arrow-mark-right":
+      return sceneArrowMark(d, pts, selected, s, "right");
     case "flag-mark":
       return sceneFlagMark(pts, selected, s);
     case "price-label":

@@ -7,7 +7,7 @@ import { bboxCorners, HANDLE_RADIUS, HIT_TOLERANCE, strokeTolerance, timeToSec, 
 import type { Coords } from "../coords";
 import type { Drawing, DrawingStyle } from "../types";
 import { GHOST_CANDLE_DEFAULTS } from "../specs";
-import { arrowMarkTextBox } from "../kinds/arrow-mark";
+import { arrowMarkTextBox, type ArrowMarkDir } from "../kinds/arrow-mark";
 import { barsPatternGeometry } from "../kinds/bars-pattern";
 import { priceLabelLayout, priceLabelPath, priceLabelText } from "../kinds/text-tools";
 import { applyOpacity, parseColor } from "../color";
@@ -99,8 +99,13 @@ export function sceneArrowMarker(pts: Pt[], selected: boolean, s: DrawingStyle):
  *  19.5px wide, stem 10px long × 10px wide, filled in the arrow colour.
  *  Optional text (`text`, font 14, colour = the text colour): centred, its
  *  box (padding fs/3) 20px below the point for an up arrow, 20px above it for
- *  a down arrow. */
-function arrowMarkPath(c: Pt, dir: "up" | "down"): string {
+ *  a down arrow, past the stem for a left or right arrow. */
+function arrowMarkPath(c: Pt, dir: ArrowMarkDir): string {
+  if (dir === "left" || dir === "right") {
+    const k = dir === "left" ? 1 : -1;
+    const hw = 19.5 / 2;
+    return `M ${c.x} ${c.y} L ${c.x + k * 12} ${c.y + hw} L ${c.x + k * 12} ${c.y + 5} L ${c.x + k * 22} ${c.y + 5} L ${c.x + k * 22} ${c.y - 5} L ${c.x + k * 12} ${c.y - 5} L ${c.x + k * 12} ${c.y - hw} Z`;
+  }
   const k = dir === "up" ? 1 : -1;
   const head = k * 12;
   const stem = k * 10;
@@ -109,7 +114,7 @@ function arrowMarkPath(c: Pt, dir: "up" | "down"): string {
   return `M ${c.x} ${c.y} L ${c.x + hw} ${c.y + head} L ${c.x + sw} ${c.y + head} L ${c.x + sw} ${c.y + head + stem} L ${c.x - sw} ${c.y + head + stem} L ${c.x - sw} ${c.y + head} L ${c.x - hw} ${c.y + head} Z`;
 }
 
-export function sceneArrowMark(d: Drawing, pts: Pt[], selected: boolean, s: DrawingStyle, dir: "up" | "down"): Scene {
+export function sceneArrowMark(d: Drawing, pts: Pt[], selected: boolean, s: DrawingStyle, dir: ArrowMarkDir): Scene {
   const c = pts[0];
   const box = arrowMarkTextBox(d, c);
   const fs = s.fontSize ?? 14;
@@ -119,7 +124,7 @@ export function sceneArrowMark(d: Drawing, pts: Pt[], selected: boolean, s: Draw
     out.push({ t: "rect", x: box.left, y: box.top, w: box.width, h: box.height, fill: "transparent" });
     box.lines.forEach((ln, i) => {
       out.push({
-        t: "text", x: c.x, y: box.top + box.pad + i * box.lineH, text: ln, anchor: "middle", baseline: "hanging", size: fs,
+        t: "text", x: box.left + box.width / 2, y: box.top + box.pad + i * box.lineH, text: ln, anchor: "middle", baseline: "hanging", size: fs,
         weight: s.bold ? 700 : 400, fontStyle: s.italic ? "italic" : "normal", fill: s.textColor ?? s.color, inert: true, pre: true,
       });
     });

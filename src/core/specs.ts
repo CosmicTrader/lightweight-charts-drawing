@@ -351,6 +351,9 @@ export const OVERLAY_SPECS: Record<DrawingKind, OverlaySpec> = {
   // #089981 up, red #cc2f3c down).
   "arrow-mark-up": { kind: "arrow-mark-up", pointCount: 1, preview: "none", isBbox: false, defaults: { color: "#089981", fontSize: 14 } },
   "arrow-mark-down": { kind: "arrow-mark-down", pointCount: 1, preview: "none", isBbox: false, defaults: { color: "#cc2f3c", fontSize: 14 } },
+  // Left / right: blue, for a mark that is neither a rise nor a fall.
+  "arrow-mark-left": { kind: "arrow-mark-left", pointCount: 1, preview: "none", isBbox: false, defaults: { color: BLUE, fontSize: 14 } },
+  "arrow-mark-right": { kind: "arrow-mark-right", pointCount: 1, preview: "none", isBbox: false, defaults: { color: BLUE, fontSize: 14 } },
   // Price label factory: bold 14px white on blue (#2962ff), blue border,
   // transparency 0.
   "price-label": { kind: "price-label", pointCount: 1, preview: "none", isBbox: false, defaults: { color: BLUE, textColor: "#ffffff", fontSize: 14, backgroundColor: BLUE, borderColor: BLUE, transparency: 0 } },

@@ -3,7 +3,7 @@
 Generated from `OVERLAY_SPECS` (src/core/specs.ts) by test/skill-examples.test.ts. Do not edit:
 run `npx vitest run -u` after changing a spec.
 
-86 tools. **Placement**: clicks the user makes (`spec.pointCount`). **Points**: length of
+88 tools. **Placement**: clicks the user makes (`spec.pointCount`). **Points**: length of
 `drawing.points` once placed (`buildNewDrawing`); pass that many points to `add`. **Text**: the tool
 carries a `text` field and fires `textEdit`. **Defaults**: the tool's style on top of `DEFAULT_STYLE`
 (color #2962ff, width 1, lineStyle solid); arrays show their length (and visible entries).
@@ -17,6 +17,8 @@ carries a `text` field and fires `textEdit`. **Defaults**: the tool's style on t
 | `arrow-marker` | 2 clicks | 2 |  | color #1e53e5, width 2, textColor #1e53e5, fontSize 16, bold true |
 | `arrow-mark-up` | 1 click | 1 |  | color #089981, fontSize 14 |
 | `arrow-mark-down` | 1 click | 1 |  | color #cc2f3c, fontSize 14 |
+| `arrow-mark-left` | 1 click | 1 |  | color #2962ff, fontSize 14 |
+| `arrow-mark-right` | 1 click | 1 |  | color #2962ff, fontSize 14 |
 | `price-label` | 1 click | 1 |  | color #2962ff, textColor #ffffff, fontSize 14, backgroundColor #2962ff, borderColor #2962ff, transparency 0 |
 | `flag-mark` | 1 click | 1 |  | color #2962ff |
 | `trend-line` | 2 clicks | 2 |  | width 2, textColor #2962ff, fontSize 14, horzLabelsAlign center, vertLabelsAlign bottom |

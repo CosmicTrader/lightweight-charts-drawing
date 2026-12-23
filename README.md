@@ -3,7 +3,7 @@
 **[Live Demo](https://deepentropy.github.io/lightweight-charts-drawing/)**
 
 Drawing tools for [lightweight-charts](https://github.com/tradingview/lightweight-charts) v5:
-86 tools with factory defaults, labels, hit tests, placement
+88 tools with factory defaults, labels, hit tests, placement
 and anchor rules (trend lines, channels, pitchforks, Fibonacci and Gann
 tools, patterns, Elliott waves, cycles, forecasting and measuring tools,
 volume-based tools, shapes, text and notes). List: [docs/TOOLS.md](docs/TOOLS.md).
