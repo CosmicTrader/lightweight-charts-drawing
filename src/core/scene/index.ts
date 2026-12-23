@@ -16,10 +16,6 @@ import {
   scenePitchfan, sceneTrendBasedFibTime,
 } from "./fib";
 import { sceneGannBox, sceneGannFan, sceneGannSquare, scenePitchfork } from "./gann";
-import {
-  sceneArc, sceneCircle, sceneCurve, sceneCyclicLines, sceneDoubleCurve, sceneEllipse, sceneRectangle, sceneRotatedRectangle, sceneSector, sceneSineLine,
-  sceneTimeCycles, sceneTriangle,
-} from "./shapes";
 import { sceneLabeledPolyline } from "./patterns";
 import { sceneArrowMark, sceneArrowMarker, sceneBarsPattern, sceneFlagMark, sceneFontIcon, sceneGhostFeed, scenePriceLabel } from "./markers";
 import { sceneDateAndPriceRange, sceneDateRange, scenePriceRange } from "./ranges";
@@ -102,30 +98,6 @@ function buildScene(d: Drawing, pts: Pt[], c: SceneContext): Scene {
     case "gann-square-fixed":
     case "gann-square":
       return sceneGannSquare(d, pts, selected, s, coords);
-    case "rectangle":
-      return sceneRectangle(d, pts, selected, w, s, hovered);
-    case "rotated-rectangle":
-      return sceneRotatedRectangle(d, pts, selected, s);
-    case "circle":
-      return sceneCircle(d, pts, selected, s, hovered);
-    case "ellipse":
-      return sceneEllipse(d, pts, selected, s, hovered);
-    case "triangle":
-      return sceneTriangle(pts, selected, s, hovered);
-    case "arc":
-      return sceneArc(pts, selected, s);
-    case "curve":
-      return sceneCurve(pts, selected, s);
-    case "double-curve":
-      return sceneDoubleCurve(pts, selected, s);
-    case "sector":
-      return sceneSector(pts, selected, s);
-    case "cyclic-lines":
-      return sceneCyclicLines(pts, selected, w, h, s);
-    case "sine-line":
-      return sceneSineLine(pts, selected, w, s);
-    case "time-cycles":
-      return sceneTimeCycles(pts, selected, w, s);
     case "abcd-pattern":
     case "xabcd-pattern":
     case "cypher-pattern":

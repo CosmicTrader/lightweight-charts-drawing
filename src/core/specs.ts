@@ -8,6 +8,7 @@
  */
 import { LINE_TOOLS } from "./tools/lines";
 import { PANE_LINE_TOOLS } from "./tools/pane-lines";
+import { SHAPE_TOOLS } from "./tools/shapes";
 import { DEFAULT_STYLE, type DrawingKind, type DrawingStyle, type GhostCandleStyle, type LevelDef, type RegressionLine, type GannLine, type GannRatioLine, type VolumeProfileStyle } from "./types";
 
 // ── Factory level sets: coefficients, visibility and colours per level.
@@ -388,22 +389,22 @@ export const OVERLAY_SPECS: Record<DrawingKind, OverlaySpec> = {
   "trend-based-fib-time": { kind: "trend-based-fib-time", pointCount: 3, preview: "line", isBbox: false, defaults: { width: 2, levels: TREND_FIB_TIME_LEVEL_DEFAULTS, fibTrendLine: TREND_FIB_TIME_TREND_DEFAULT, fillBackground: true, transparency: 80, showLabels: true, horzLabelsAlign: "right", vertLabelsAlign: "bottom" } },
   "gann-square-fixed": { kind: "gann-square-fixed", pointCount: 2, preview: "line", isBbox: false, defaults: { width: 2, gannLevels: GANN_LEVEL_DEFAULTS, gannFans: GANN_FAN_DEFAULTS, gannArcs: GANN_ARC_DEFAULTS, fillBackground: true, transparency: 80, reverse: false } },
   "gann-square": { kind: "gann-square", pointCount: 2, preview: "line", isBbox: false, defaults: { width: 2, gannLevels: GANN_LEVEL_DEFAULTS, gannFans: GANN_FAN_DEFAULTS, gannArcs: GANN_ARC_DEFAULTS, fillBackground: true, transparency: 80, reverse: false, showLabels: true, labelFontSize: 12 } },
-  sector: { kind: "sector", pointCount: 3, preview: "line", isBbox: false, defaults: { color: "#9c9c9c", width: 2, fillBackground: true, transparency: 80, sectorColor1: BLUE, sectorColor2: PURPLE } },
+  sector: SHAPE_TOOLS.sector.spec,
   "fib-wedge": { kind: "fib-wedge", pointCount: 3, preview: "line", isBbox: false, defaults: { width: 2, levels: FIB_WEDGE_LEVEL_DEFAULTS, fillBackground: true, transparency: 80 } },
   pitchfan: { kind: "pitchfan", pointCount: 3, preview: "line", isBbox: false, defaults: { color: "#f23645", width: 2, levels: PITCHFAN_LEVEL_DEFAULTS, fillBackground: true, transparency: 80 } },
   // Factories: cyclic #80ccdb 2px; sine #159980 1px; time-cycles #159980
   // with the green fill (#6aa84f) on by default.
-  "cyclic-lines": { kind: "cyclic-lines", pointCount: 2, preview: "line", isBbox: false, defaults: { color: "#80ccdb", width: 2 } },
-  "sine-line": { kind: "sine-line", pointCount: 2, preview: "line", isBbox: false, defaults: { color: "#159980", width: 2 } },
-  "time-cycles": { kind: "time-cycles", pointCount: 2, preview: "line", isBbox: false, defaults: { color: "#159980", width: 2, fillBackground: true, backgroundColor: "#6aa84f", transparency: 50 } },
+  "cyclic-lines": SHAPE_TOOLS["cyclic-lines"].spec,
+  "sine-line": SHAPE_TOOLS["sine-line"].spec,
+  "time-cycles": SHAPE_TOOLS["time-cycles"].spec,
   "fib-retracement": { kind: "fib-retracement", pointCount: 2, preview: "line", isBbox: false, hotkey: "Alt + F", defaults: { width: 2, levels: FIB_LEVEL_DEFAULTS, fillBackground: true, transparency: 80 } },
   // Arrow: the trend line with an arrow as `rightEnd`. Factory text: #2962FF,
   // 14px, centre / bottom.
   arrow: LINE_TOOLS.arrow.spec,
-  rectangle: { kind: "rectangle", pointCount: 2, preview: "rect", isBbox: true, hotkey: "Alt + Shift + R", defaults: { color: "#9c27b0", width: 2, fillBackground: true, backgroundColor: "#9c27b0", transparency: 50, rectMiddleLine: { visible: false, color: "#9c27b0", width: 1, style: "dashed" } } },
+  rectangle: SHAPE_TOOLS.rectangle.spec,
   // Model: p0 = center, p1 = radius point (radius = their SCREEN distance).
-  circle: { kind: "circle", pointCount: 2, preview: "line", isBbox: false, defaults: { width: 2, color: "#ff9800", fillBackground: true, backgroundColor: "#ff9800", transparency: 80 } },
-  ellipse: { kind: "ellipse", pointCount: 3, preview: "line", isBbox: false, defaults: { width: 2, color: "#f23645", fillBackground: true, backgroundColor: "#f23645", transparency: 50 } },
+  circle: SHAPE_TOOLS.circle.spec,
+  ellipse: SHAPE_TOOLS.ellipse.spec,
   "price-range": { kind: "price-range", pointCount: 2, preview: "rect", isBbox: false, defaults: { width: 2, color: BLUE, fillBackground: true, backgroundColor: BLUE, transparency: 85, textColor: "#ffffff", fontSize: 12 , customTextColor: BLUE, customTextSize: 12 } },
   "date-range": { kind: "date-range", pointCount: 2, preview: "rect", isBbox: false, defaults: { width: 2, color: BLUE, fillBackground: true, backgroundColor: BLUE, transparency: 85, textColor: "#ffffff", fontSize: 12 , customTextColor: BLUE, customTextSize: 12 } },
   "date-and-price-range": { kind: "date-and-price-range", pointCount: 2, preview: "rect", isBbox: false, defaults: { width: 2, color: BLUE, fillBackground: true, backgroundColor: BLUE, transparency: 85, textColor: "#ffffff", fontSize: 12 , customTextColor: BLUE, customTextSize: 12 } },
@@ -418,7 +419,7 @@ export const OVERLAY_SPECS: Record<DrawingKind, OverlaySpec> = {
   // vertex / double-click).
   "ghost-feed": { kind: "ghost-feed", pointCount: 2, preview: "line", isBbox: false, variableLength: true, defaults: { variance: 50, transparency: 50 } },
   // 3-point
-  triangle: { kind: "triangle", pointCount: 3, preview: "none", isBbox: false, defaults: { width: 2, color: "#089981", fillBackground: true, backgroundColor: "#089981", transparency: 80 } },
+  triangle: SHAPE_TOOLS.triangle.spec,
   // Label factory: blue (#2962ff) text, 14px, left, bottom.
   "parallel-channel": { kind: "parallel-channel", pointCount: 3, preview: "line", isBbox: false, defaults: { width: 2, levels: PARALLEL_CHANNEL_LEVEL_DEFAULTS, fillBackground: true, transparency: 80, textColor: BLUE, fontSize: 14, horzLabelsAlign: "left", vertLabelsAlign: "bottom" } },
   pitchfork: { kind: "pitchfork", pointCount: 3, preview: "line", isBbox: false, defaults: { color: "#f23645", width: 2, levels: PITCHFORK_LEVEL_DEFAULTS, fillBackground: true, transparency: 80 } },
@@ -432,15 +433,15 @@ export const OVERLAY_SPECS: Record<DrawingKind, OverlaySpec> = {
   "modified-schiff-pitchfork": { kind: "modified-schiff-pitchfork", pointCount: 3, preview: "line", isBbox: false, defaults: { color: "#f23645", width: 2, levels: PITCHFORK_LEVEL_DEFAULTS, fillBackground: true, transparency: 80 } },
   "inside-pitchfork": { kind: "inside-pitchfork", pointCount: 3, preview: "line", isBbox: false, defaults: { color: "#f23645", width: 2, levels: PITCHFORK_LEVEL_DEFAULTS, fillBackground: true, transparency: 80 } },
   "fib-channel": { kind: "fib-channel", pointCount: 3, preview: "line", isBbox: false, defaults: { width: 2, levels: FIB_LEVEL_DEFAULTS, fillBackground: true, transparency: 80, showPrices: true, showCoeffs: true, fibLevelsAsPercents: false, labelFontSize: 12, horzLabelsAlign: "left", vertLabelsAlign: "middle" } },
-  "rotated-rectangle": { kind: "rotated-rectangle", pointCount: 3, preview: "line", isBbox: false, defaults: { color: "#4caf50", width: 2, fillBackground: true, backgroundColor: "#4caf50", transparency: 50 } },
+  "rotated-rectangle": SHAPE_TOOLS["rotated-rectangle"].spec,
   // Bezier factory: fill off by default, blue back @ 50.
-  curve: { kind: "curve", pointCount: 2, preview: "line", isBbox: false, defaults: { width: 2, fillBackground: false, backgroundColor: "#2962ff", transparency: 50 } },
+  curve: SHAPE_TOOLS.curve.spec,
   // Model: p0/p1 = chord ends, p2 = bulge; a 60° circular cap scaled to the
   // bulge height, filled to the chord (factory: pink #e91e63, fill at
   // transparency 80).
-  arc: { kind: "arc", pointCount: 3, preview: "line", isBbox: false, defaults: { width: 2, color: "#e91e63", fillBackground: true, backgroundColor: "#e91e63", transparency: 80 } },
+  arc: SHAPE_TOOLS.arc.spec,
   // 4-point
-  "double-curve": { kind: "double-curve", pointCount: 2, preview: "line", isBbox: false, defaults: { color: DEEP_PURPLE, width: 2, fillBackground: false, backgroundColor: DEEP_PURPLE, transparency: 80 } },
+  "double-curve": SHAPE_TOOLS["double-curve"].spec,
   // N-point pattern / Elliott family (labeled polylines/polygons).
   // Factories: abcd teal green + white labels; xabcd / cypher blue line +
   // background @ transparency 85, white labels.

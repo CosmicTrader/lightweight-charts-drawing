@@ -19,7 +19,7 @@ import { fibCoeffText, fibLevelLabel, fibLevelText } from "../kinds/fib-labels";
 import { trendFibTimeLevels } from "../kinds/fib-time";
 import { FIB_CIRCLE_LEGACY_LEVELS, fibLevelGeom } from "../kinds/fib-levels";
 import { extendRay, speedFanGeometry } from "../kinds/speed-fan";
-import { spiralSamples } from "../kinds/hit-tests";
+import { spiralSamples } from "../kinds/samples";
 import type { Scene, SceneItem } from "./types";
 import { textCrossesLine, textLayoutItems } from "./text";
 import { activeLevels, extendSeg, levelDash, levelFillOpacity, levelWidth } from "./levels";
