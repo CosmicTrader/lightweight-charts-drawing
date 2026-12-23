@@ -18,3 +18,6 @@ export const afterCorners = (hit: Hit): Hit => (d, pts, cursor, c) => endpointHi
 
 export const onLines = (lines: readonly Line[], cursor: Pt, tol: number): boolean =>
   lines.some(([a, b]) => distToSegment(cursor.x, cursor.y, a, b) <= tol);
+
+/** The lines joining the points in turn. */
+export const legs = (pts: readonly Pt[]): Line[] => pts.slice(1).map((p, i) => [pts[i], p]);

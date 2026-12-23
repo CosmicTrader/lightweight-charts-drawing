@@ -10,11 +10,10 @@ import { background, filled, inRect, polylineHit } from "../kinds/hit-helpers";
 import { sceneLabeledPolyline } from "../scene/patterns";
 import type { Drawing } from "../types";
 import type { HitContext, ToolDefinition } from "./definition";
-import { afterAnchors, BODY, onLines, type Line } from "./press";
+import { afterAnchors, BODY, legs, onLines } from "./press";
 
 const scene: ToolDefinition["scene"] = (d, pts, { coords, selected }) => sceneLabeledPolyline(d, pts, selected, d.style, coords);
 
-const legs = (pts: Pt[]): Line[] => pts.slice(1).map((p, i) => [pts[i], p]);
 const outlineHit = (d: Drawing, pts: Pt[], cursor: Pt): HitResult | null => (onLines(legs(pts), cursor, strokeTolerance(d.style)) ? BODY : null);
 const inside = (d: Drawing, polygon: Pt[], cursor: Pt): boolean => filled(d) && polygon.length >= 3 && pointInPolygon(cursor.x, cursor.y, polygon);
 

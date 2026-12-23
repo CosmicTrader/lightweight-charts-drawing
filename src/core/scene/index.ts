@@ -1,110 +1,22 @@
 /*
- * The scene of any drawing (moved from OpenTrader DrawingsOverlay
- * `renderKind`, port phase 3): the tool kind picks its scene builder. Used by
+ * The scene of any drawing: its tool's definition (tools/) draws it. Used by
  * OpenTrader (SVG) and by this library's canvas runtime.
  */
 import { HANDLE_RADIUS, type Pt } from "../_shared";
-import type { Coords } from "../coords";
 import { withLabelContext } from "../labels";
 import type { Drawing } from "../types";
-import type { TableUi } from "../kinds/table";
 import { toolOf } from "../tools";
+import type { DrawContext } from "../tools/definition";
 import type { Scene, SceneItem } from "./types";
-import { sceneArrowMark, sceneArrowMarker, sceneBarsPattern, sceneFlagMark, sceneFontIcon, sceneGhostFeed, scenePriceLabel } from "./markers";
-import { sceneDateAndPriceRange, sceneDateRange, scenePriceRange } from "./ranges";
-import { sceneAnchoredVolumeProfile, sceneAnchoredVwap, sceneFixedRangeVolumeProfile, sceneRegressionTrend } from "./data";
-import { sceneForecast, scenePosition } from "./positions";
-import { sceneCallout, sceneComment, sceneImage, scenePin, scenePriceNote, sceneSignpost, sceneTable, sceneTextNote, sceneTextTool } from "./text-tools";
 
-export type SceneContext = {
-  /** Pane size in px. */
-  w: number;
-  h: number;
-  coords: Coords | null;
-  /** Anchors shown (selected, or hovered for the tools that show them on hover). */
-  selected: boolean;
-  hovered?: boolean;
-  /** Text tool: selected state for its outline / wrap anchor (default
-   *  `selected`). */
-  textSelected?: boolean;
-  /** Table: the host's UI state for this table (active cell, edge, editor). */
-  tableUi?: TableUi | null;
-};
+/** What a drawing's scene is built for (tools/definition.ts); not hovered unless said. */
+export type SceneContext = Omit<DrawContext, "hovered"> & { hovered?: boolean };
 
 /** Screen scene of drawing `d` at the screen points `pts`. Every label built
  *  for it reaches the host hook with `d.kind` / `d.id` (the placement preview
  *  has id "__preview__"). */
 export function sceneOf(d: Drawing, pts: Pt[], c: SceneContext): Scene {
-  return withLabelContext(c.coords, d, () => buildScene(d, pts, c));
-}
-
-function buildScene(d: Drawing, pts: Pt[], c: SceneContext): Scene {
-  const { w, h, coords, selected } = c;
-  const hovered = !!c.hovered;
-  const s = d.style;
-  const tool = toolOf(d.kind);
-  if (tool) return tool.scene(d, pts, { w, h, coords, selected, hovered });
-  switch (d.kind) {
-    case "long-position":
-      return scenePosition(d, pts, selected, "long", s, coords);
-    case "short-position":
-      return scenePosition(d, pts, selected, "short", s, coords);
-    case "position-forecast":
-      return sceneForecast(d, pts, selected, w, s, coords);
-    case "arrow-marker":
-      return sceneArrowMarker(pts, selected, s);
-    case "arrow-mark-up":
-      return sceneArrowMark(d, pts, selected, s, "up");
-    case "arrow-mark-down":
-      return sceneArrowMark(d, pts, selected, s, "down");
-    case "arrow-mark-left":
-      return sceneArrowMark(d, pts, selected, s, "left");
-    case "arrow-mark-right":
-      return sceneArrowMark(d, pts, selected, s, "right");
-    case "flag-mark":
-      return sceneFlagMark(pts, selected, s);
-    case "price-label":
-      return scenePriceLabel(d, pts, selected, s, coords);
-    case "font-icon":
-      return sceneFontIcon(d, pts, selected);
-    case "bar-pattern":
-      return sceneBarsPattern(d, pts, selected, s, coords);
-    case "ghost-feed":
-      return sceneGhostFeed(d, pts, selected, s, coords);
-    case "price-range":
-      return scenePriceRange(d, pts, selected, w, h, s, coords);
-    case "date-range":
-      return sceneDateRange(d, pts, selected, h, s, coords);
-    case "date-and-price-range":
-      return sceneDateAndPriceRange(d, pts, selected, h, s, coords);
-    case "regression-trend":
-      return sceneRegressionTrend(d, pts, selected, w, s, coords);
-    case "anchored-vwap":
-      return sceneAnchoredVwap(d, pts, selected, w, s, coords);
-    case "fixed-range-volume-profile":
-      return sceneFixedRangeVolumeProfile(d, pts, selected, coords);
-    case "anchored-volume-profile":
-      return sceneAnchoredVolumeProfile(d, pts, selected, coords);
-    case "text":
-      return sceneTextTool(d, pts[0], c.textSelected ?? selected, hovered, coords);
-    case "pin":
-      return scenePin(d, pts[0], selected, w, coords);
-    case "note":
-      return sceneTextNote(d, pts, selected, s, coords);
-    case "comment":
-      return sceneComment(d, pts, selected, s, coords);
-    case "price-note":
-      return scenePriceNote(d, pts, selected, s, coords);
-    case "signpost":
-      return sceneSignpost(d, pts[0], coords, h, selected);
-    case "callout":
-      return sceneCallout(d, pts, selected, s, coords);
-    case "table":
-      return sceneTable(d, pts[0], selected, c.tableUi ?? null);
-    case "image":
-      return sceneImage(d, pts[0], selected);
-  }
-  return [];
+  return withLabelContext(c.coords, d, () => toolOf(d.kind)?.scene(d, pts, { ...c, hovered: !!c.hovered }) ?? []);
 }
 
 /** Locked-selection anchors: a padlock glyph on each anchor point in

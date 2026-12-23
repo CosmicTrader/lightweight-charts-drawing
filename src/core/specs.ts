@@ -7,15 +7,16 @@
  * when the SelectedToolbar + SettingsDialog ports happen.
  */
 import { CHANNEL_TOOLS } from "./tools/channels";
+import { DATA_TOOLS } from "./tools/data";
 import { FIB_TOOLS } from "./tools/fib";
 import { GANN_TOOLS } from "./tools/gann";
 import { LINE_TOOLS } from "./tools/lines";
+import { MARKER_TOOLS } from "./tools/markers";
+import { MEASURE_TOOLS } from "./tools/measures";
 import { PANE_LINE_TOOLS } from "./tools/pane-lines";
 import { PATTERN_TOOLS } from "./tools/patterns";
 import { SHAPE_TOOLS } from "./tools/shapes";
-import {
-  BLUE, GRAY, REGRESSION_LINE_DEFAULTS, VWAP_BAND_DEFAULTS,
-} from "./defaults";
+import { TEXT_TOOLS } from "./tools/text";
 import { DEFAULT_STYLE, type DrawingKind, type DrawingStyle } from "./types";
 
 export { volumeProfileDefaults, volumeProfileStyle } from "./defaults";
@@ -57,30 +58,21 @@ export const OVERLAY_SPECS: Record<DrawingKind, OverlaySpec> = {
   "horizontal-ray": PANE_LINE_TOOLS["horizontal-ray"].spec,
   "vertical-line": PANE_LINE_TOOLS["vertical-line"].spec,
   "cross-line": PANE_LINE_TOOLS["cross-line"].spec,
-  // Factory: blue (#1e53e5) body + text, 16px bold.
-  "arrow-marker": { kind: "arrow-marker", pointCount: 2, preview: "line", isBbox: false, defaults: { color: "#1e53e5", width: 2, textColor: "#1e53e5", fontSize: 16, bold: true } },
-  // Arrow marks: the arrow colour is also the text colour, font 14 (green
-  // #089981 up, red #cc2f3c down).
-  "arrow-mark-up": { kind: "arrow-mark-up", pointCount: 1, preview: "none", isBbox: false, defaults: { color: "#089981", fontSize: 14 } },
-  "arrow-mark-down": { kind: "arrow-mark-down", pointCount: 1, preview: "none", isBbox: false, defaults: { color: "#cc2f3c", fontSize: 14 } },
-  // Left / right: blue, for a mark that is neither a rise nor a fall.
-  "arrow-mark-left": { kind: "arrow-mark-left", pointCount: 1, preview: "none", isBbox: false, defaults: { color: BLUE, fontSize: 14 } },
-  "arrow-mark-right": { kind: "arrow-mark-right", pointCount: 1, preview: "none", isBbox: false, defaults: { color: BLUE, fontSize: 14 } },
-  // Price label factory: bold 14px white on blue (#2962ff), blue border,
-  // transparency 0.
-  "price-label": { kind: "price-label", pointCount: 1, preview: "none", isBbox: false, defaults: { color: BLUE, textColor: "#ffffff", fontSize: 14, backgroundColor: BLUE, borderColor: BLUE, transparency: 0 } },
-  // flag marker (single anchor; the flag flies above the point)
-  "flag-mark": { kind: "flag-mark", pointCount: 1, preview: "none", isBbox: false, defaults: { color: "#2962ff" } },
+  "arrow-marker": MARKER_TOOLS["arrow-marker"].spec,
+  "arrow-mark-up": MARKER_TOOLS["arrow-mark-up"].spec,
+  "arrow-mark-down": MARKER_TOOLS["arrow-mark-down"].spec,
+  "arrow-mark-left": MARKER_TOOLS["arrow-mark-left"].spec,
+  "arrow-mark-right": MARKER_TOOLS["arrow-mark-right"].spec,
+  "price-label": MARKER_TOOLS["price-label"].spec,
+  "flag-mark": MARKER_TOOLS["flag-mark"].spec,
   // 2-point
   "trend-line": LINE_TOOLS["trend-line"].spec,
   ray: LINE_TOOLS.ray.spec,
   "extended-line": LINE_TOOLS["extended-line"].spec,
   "info-line": LINE_TOOLS["info-line"].spec,
   "trend-angle": LINE_TOOLS["trend-angle"].spec,
-  // Risk / reward factory style: lines #808080 1px, text white 12px,
-  // stop #F23645 / target #089981 at 80 transparency, price labels on.
-  "long-position": { kind: "long-position", pointCount: 1, preview: "none", isBbox: false, defaults: { color: GRAY, width: 1, textColor: "#ffffff", fontSize: 12, stopColor: "#f23645", stopTransparency: 80, targetColor: "#089981", targetTransparency: 80, showPriceLabels: true, accountSize: 1000, riskPercent: 25, lotSize: 1, riskDisplayMode: "percents", leverage: 10000, qtyPrecision: "default" } },
-  "short-position": { kind: "short-position", pointCount: 1, preview: "none", isBbox: false, defaults: { color: GRAY, width: 1, textColor: "#ffffff", fontSize: 12, stopColor: "#f23645", stopTransparency: 80, targetColor: "#089981", targetTransparency: 80, showPriceLabels: true, accountSize: 1000, riskPercent: 25, lotSize: 1, riskDisplayMode: "percents", leverage: 10000, qtyPrecision: "default" } },
+  "long-position": MEASURE_TOOLS["long-position"].spec,
+  "short-position": MEASURE_TOOLS["short-position"].spec,
   "gann-fan": GANN_TOOLS["gann-fan"].spec,
   "gann-box": GANN_TOOLS["gann-box"].spec,
   // Factory: fills default OFF (unlike the retracement family).
@@ -112,19 +104,12 @@ export const OVERLAY_SPECS: Record<DrawingKind, OverlaySpec> = {
   // Model: p0 = center, p1 = radius point (radius = their SCREEN distance).
   circle: SHAPE_TOOLS.circle.spec,
   ellipse: SHAPE_TOOLS.ellipse.spec,
-  "price-range": { kind: "price-range", pointCount: 2, preview: "rect", isBbox: false, defaults: { width: 2, color: BLUE, fillBackground: true, backgroundColor: BLUE, transparency: 85, textColor: "#ffffff", fontSize: 12 , customTextColor: BLUE, customTextSize: 12 } },
-  "date-range": { kind: "date-range", pointCount: 2, preview: "rect", isBbox: false, defaults: { width: 2, color: BLUE, fillBackground: true, backgroundColor: BLUE, transparency: 85, textColor: "#ffffff", fontSize: 12 , customTextColor: BLUE, customTextSize: 12 } },
-  "date-and-price-range": { kind: "date-and-price-range", pointCount: 2, preview: "rect", isBbox: false, defaults: { width: 2, color: BLUE, fillBackground: true, backgroundColor: BLUE, transparency: 85, textColor: "#ffffff", fontSize: 12 , customTextColor: BLUE, customTextSize: 12 } },
-  // forecast: p0 = entry, p1 = target (vector + success/failure zones)
-  // Factory: blue (#2962FF) line and balloons, white texts, green / red
-  // status banners, transparency 10.
-  "position-forecast": { kind: "position-forecast", pointCount: 2, preview: "line", isBbox: false, defaults: { width: 2, color: "#2962FF", transparency: 10, sourceTextColor: "#ffffff", sourceBackColor: "#2962FF", sourceStrokeColor: "#2962FF", targetTextColor: "#ffffff", targetBackColor: "#2962FF", targetStrokeColor: "#2962FF", successTextColor: "#ffffff", successBackground: "#4caf50", failureTextColor: "#ffffff", failureBackground: "#F23645" } },
-  // data-driven bbox kinds (sampled / synthesised candles inside the box)
-  "bar-pattern": { kind: "bar-pattern", pointCount: 2, preview: "rect", isBbox: true },
-  // Factory: variance 50. Variable-length: every click after the first adds
-  // another drift segment; finished like the polylines (re-click the last
-  // vertex / double-click).
-  "ghost-feed": { kind: "ghost-feed", pointCount: 2, preview: "line", isBbox: false, variableLength: true, defaults: { variance: 50, transparency: 50 } },
+  "price-range": MEASURE_TOOLS["price-range"].spec,
+  "date-range": MEASURE_TOOLS["date-range"].spec,
+  "date-and-price-range": MEASURE_TOOLS["date-and-price-range"].spec,
+  "position-forecast": MEASURE_TOOLS["position-forecast"].spec,
+  "bar-pattern": MARKER_TOOLS["bar-pattern"].spec,
+  "ghost-feed": MARKER_TOOLS["ghost-feed"].spec,
   // 3-point
   triangle: SHAPE_TOOLS.triangle.spec,
   "parallel-channel": CHANNEL_TOOLS["parallel-channel"].spec,
@@ -163,51 +148,20 @@ export const OVERLAY_SPECS: Record<DrawingKind, OverlaySpec> = {
   // freehand brushes (drawn with the button held; sampled from pointer-move)
   brush: PATTERN_TOOLS.brush.spec,
   highlighter: PATTERN_TOOLS.highlighter.spec,
-  // text annotations (inline editor on placement / double-click)
-  // Text factory: blue (#2962ff) 14px, no background (rgba(41,98,255,0.25)),
-  // no border (#707070), no wrap (200px).
-  text: { kind: "text", pointCount: 1, preview: "none", isBbox: false, textEditable: true, defaults: { color: BLUE, fontSize: 14, fillBackground: false, backgroundColor: BLUE, transparency: 75, drawBorder: false, borderColor: "#707070", wordWrap: false, wordWrapWidth: 200 } },
-  // Note: anchor + text label, leader line #DBDBDB, label #DBDBDB on #2E2E2E.
-  note: { kind: "note", pointCount: 2, preview: "line", isBbox: false, textEditable: true, defaults: { color: "#dbdbdb", textColor: "#dbdbdb", backgroundColor: "#2e2e2e", fillBackground: true, fontSize: 14 } },
-  // Pin: the map pin (marker #2962FF) with a text card.
-  pin: { kind: "pin", pointCount: 1, preview: "none", isBbox: false, textEditable: true, defaults: { color: "#2962ff", textColor: "#dbdbdb", fontSize: 14, fillBackground: true, backgroundColor: "#2e2e2e", transparency: 0, drawBorder: false, borderColor: "#4a4a4a" } },
-  // Comment factory: white 16px text on a blue (#2962ff) balloon, blue
-  // border (2px), transparency 0.
-  comment: { kind: "comment", pointCount: 1, preview: "none", isBbox: false, textEditable: true, defaults: { color: BLUE, textColor: "#ffffff", fontSize: 16, backgroundColor: BLUE, borderColor: BLUE, transparency: 0 } },
-  // Price note text factory: blue (#2962ff), 14px, centre / bottom (the box
-  // sits above the line).
-  "price-note": { kind: "price-note", pointCount: 2, preview: "line", isBbox: false, textEditable: true, defaults: { color: BLUE, textColor: BLUE, fontSize: 14, horzLabelsAlign: "center", vertLabelsAlign: "bottom", priceLabelTextColor: "#ffffff", priceLabelFontSize: 12, priceLabelBackgroundColor: BLUE, priceLabelBorderColor: BLUE } },
-  // Signpost factory: 12px label, no emoji pin (plate blue #2962ff), label
-  // halfway between the bar and the pane edge (position 50).
-  signpost: { kind: "signpost", pointCount: 1, preview: "none", isBbox: false, textEditable: true, defaults: { fontSize: 12, showImage: false, plateColor: BLUE, signpostPosition: 50 } },
-  // Callout factory: sky blue (#0097a7) border (2px) and background at
-  // transparency 50, white 14px text, no wrap (200px).
-  callout: { kind: "callout", pointCount: 2, preview: "line", isBbox: false, textEditable: true, defaults: { color: "#0097a7", width: 2, textColor: "#ffffff", fontSize: 14, backgroundColor: "#0097a7", transparency: 50, wordWrap: false, wordWrapWidth: 200 } },
-  // font-icon (emoji / sticker / icon glyph placed at one point)
-  // Icon factory: size 72, colour blue #2962ff (font icons; emoji keep their
-  // own colours).
-  "font-icon": { kind: "font-icon", pointCount: 1, preview: "none", isBbox: false, defaults: { fontSize: 72, color: BLUE } },
-  // Table (dark theme factory): 3 x 3 empty cells, columns 120px, rows auto;
-  // background #0F0F0F, border #575757 (the toolbar line colour), text
-  // #DBDBDB 14px, left.
-  table: { kind: "table", pointCount: 1, preview: "none", isBbox: false, defaults: { color: "#575757", backgroundColor: "#0f0f0f", textColor: "#dbdbdb", fontSize: 14, horzLabelsAlign: "left" } },
-  // Image: transparency 0; the file comes from the Image dialog opened when
-  // the tool is armed.
-  image: { kind: "image", pointCount: 1, preview: "none", isBbox: false, defaults: { transparency: 0 } },
-  // data-driven (computed over the chart's bars in the selected range).
-  // Regression trend: base ± dev·σ study with "Upper/Lower Deviation" inputs
-  // (+2/−2), channel fills, an "Extend Lines" toggle (right only) and the
-  // Pearson's R label (`showPearsons`).
-  // Factory styles: up / down lines #2962FF 2px solid, base line #F23645
-  // 1px dashed, fills at transparency 70.
-  "regression-trend": { kind: "regression-trend", pointCount: 2, preview: "line", isBbox: false, defaults: { upperDeviation: 2, lowerDeviation: -2, useUpperDeviation: true, useLowerDeviation: true, regressionSource: "close", showPearsons: true, fillBackground: true, transparency: 70, regressionLines: REGRESSION_LINE_DEFAULTS } },
-  // fillBackground defined (off) so the Settings Background checkbox shows —
-  // the renderer's band-interior fill gates on it.
-  // Anchored VWAP factory: VWAP #1e88e5 1px; band fill #4caf50 at
-  // transparency 95 between the upper and lower band #1, on.
-  "anchored-vwap": { kind: "anchored-vwap", pointCount: 1, preview: "none", isBbox: false, defaults: { color: "#1e88e5", width: 1, vwapSource: "hlc3", levels: VWAP_BAND_DEFAULTS, fillBackground: true, backgroundColor: "#4caf50", transparency: 95 } },
-  "fixed-range-volume-profile": { kind: "fixed-range-volume-profile", pointCount: 2, preview: "rect", isBbox: true },
-  "anchored-volume-profile": { kind: "anchored-volume-profile", pointCount: 1, preview: "none", isBbox: false },
+  text: TEXT_TOOLS.text.spec,
+  note: TEXT_TOOLS.note.spec,
+  pin: TEXT_TOOLS.pin.spec,
+  comment: TEXT_TOOLS.comment.spec,
+  "price-note": TEXT_TOOLS["price-note"].spec,
+  signpost: TEXT_TOOLS.signpost.spec,
+  callout: TEXT_TOOLS.callout.spec,
+  "font-icon": MARKER_TOOLS["font-icon"].spec,
+  table: TEXT_TOOLS.table.spec,
+  image: TEXT_TOOLS.image.spec,
+  "regression-trend": DATA_TOOLS["regression-trend"].spec,
+  "anchored-vwap": DATA_TOOLS["anchored-vwap"].spec,
+  "fixed-range-volume-profile": DATA_TOOLS["fixed-range-volume-profile"].spec,
+  "anchored-volume-profile": DATA_TOOLS["anchored-volume-profile"].spec,
 };
 
 const OVERLAY_KIND_IDS = new Set<string>(Object.keys(OVERLAY_SPECS));

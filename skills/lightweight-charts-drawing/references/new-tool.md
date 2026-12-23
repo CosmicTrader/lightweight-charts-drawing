@@ -8,14 +8,18 @@ behaviour (anchor positions, labels, defaults): copy what the existing code does
 
 ```
 src/core/types.ts            DrawingKind union + the points tuple of each kind; style fields
-src/core/specs.ts            OVERLAY_SPECS: clicks, preview, flags, hotkey, default style; level ladders
+src/core/tools/<family>.ts   the tool's definition: its spec, its scene and its hit test in one object
+src/core/tools/index.ts      toolOf: kind -> definition (each family's map is spread in here)
+src/core/tools/press.ts, edge.ts  blocks: anchors before lines, lines as drawn, an extended line
+src/core/specs.ts            OVERLAY_SPECS: every kind's spec, read from the definitions
+src/core/defaults.ts         factory palette and level ladders
 src/core/interact/placement.ts  buildNewDrawing (clicks -> stored points), finishPlacement (placement-time data)
 src/core/interact/project.ts    replaceDrawingPoints (keeps the tuple length of each kind)
 src/core/interact/drag.ts       applyDrag: per-kind anchor semantics (virtual anchors, bbox corners)
 src/core/interact/shift.ts      Shift rules while placing and dragging
 src/core/scene/<family>.ts      scene builder of the tool (lines, channels, fib, gann, shapes, ...)
-src/core/scene/index.ts         sceneOf: kind -> scene builder
-src/core/kinds/hit-tests.ts     hitTestKind: kind -> hit test
+src/core/scene/index.ts         sceneOf: draws a drawing by its definition
+src/core/kinds/hit-tests.ts     hitTestKind, pickTopmostHit: tests a press by the definitions
 src/core/kinds/<tool>.ts        geometry shared by the scene and the hit test (layouts, anchors)
 src/core/kinds/axis-labels.ts   price / time axis labels of the drawings
 src/core/serialize.ts           migrateDrawing: when a saved point model changes
@@ -32,7 +36,10 @@ The core never imports lightweight-charts at runtime (types only) and has no UI.
 1. **Type** (`types.ts`): add the kind to `DrawingKind` and to the tuple union with its stored
    point count (`OnePoint`, `TwoPoint`, ...; `PolyPoint` for variable length). New style fields go
    in `DrawingStyle`, optional, with a comment.
-2. **Spec** (`specs.ts`): `OVERLAY_SPECS[kind] = { kind, pointCount, preview, isBbox, defaults }`.
+2. **Spec** (the definition in `tools/<family>.ts`, plus its line in `specs.ts`):
+   `spec: { kind, pointCount, preview, isBbox, defaults }`. A tool's file imports only from below it
+   (`_shared`, `defaults`, `kinds/`, `scene/`), never a value from `specs.ts` or `hit-tests.ts`:
+   that cycle leaves the registry half-built.
    `pointCount` = user clicks (minimum for `variableLength`). Flags: `variableLength` (click per
    vertex, double-click to finish), `freehand` (drawn with the button held), `textEditable` (has
    `text`, fires `textEdit`), `isBbox` (2 corners, 4-corner drag), `hotkey`. `defaults` = only the
@@ -44,12 +51,11 @@ The core never imports lightweight-charts at runtime (types only) and has no UI.
    `finishPlacement` step.
 4. **Points** (`project.ts`): a `replaceDrawingPoints` case with the tuple length (the compiler
    reports a missing case).
-5. **Scene** (`scene/<family>.ts` + a case in `scene/index.ts`): a pure function of the screen
+5. **Scene** (`scene/<family>.ts`, called by the definition's `scene`): a pure function of the screen
    points, the style, the pane size and `coords`, returning `Scene` items in paint order. Emit
    `{ t: "anchors", pts }` when `selected` (one anchor per draggable point), `hit` items along thin
-   strokes for DOM hosts, text with the `scene/text.ts` helpers. Without a case `sceneOf` draws
-   nothing.
-6. **Hit test** (`hit-tests.ts`): return anchors first (`{ hit: "handle", handleIndex }`, radius
+   strokes for DOM hosts, text with the `scene/text.ts` helpers.
+6. **Hit test** (the definition's `hit`; `afterAnchors` in `tools/press.ts` tries the anchors): return anchors first (`{ hit: "handle", handleIndex }`, radius
    `HANDLE_RADIUS + HIT_TOLERANCE`), then the body (`{ hit: "body" }`, stroke tolerance
    `strokeTolerance(style)`), then the inside of a fill as `{ hit: "body", background: true }`
    only while `fillBackground !== false`, else null. Compute the shape with the same function as the scene
