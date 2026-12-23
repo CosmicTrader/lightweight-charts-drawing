@@ -17,11 +17,13 @@ import {
   withHitTolerance,
   bboxCorners,
   distToSegment,
+  endpointHit,
   pointInPolygon,
   strokeTolerance,
   type HitResult,
   type Pt,
 } from "../_shared";
+import { toolOf } from "../tools";
 import { glyphHitTest } from "./_glyph";
 import { elliottLabelLayout } from "./elliott";
 import { rotatedRectCorners } from "../rotated-rect";
@@ -131,22 +133,6 @@ function inRect(c: Pt, left: number, top: number, right: number, bottom: number)
   return c.x >= left - e && c.x <= right + e && c.y >= top - e && c.y <= bottom + e;
 }
 
-/** The anchor nearest the cursor within the grab radius (the nearest, not the
- *  first: with a wide touch radius the anchors of a small drawing overlap). */
-function endpointHit(pts: Pt[], cursor: Pt): HitResult | null {
-  let best = -1;
-  let bestD = handleHitRadius();
-  for (let i = 0; i < pts.length; i++) {
-    const d = Math.hypot(pts[i].x - cursor.x, pts[i].y - cursor.y);
-    if (d <= bestD && (best < 0 || d < bestD)) {
-      best = i;
-      bestD = d;
-    }
-  }
-  return best < 0 ? null : { hit: "handle", handleIndex: best };
-}
-
-
 function horizontalLineHit(pts: Pt[], cursor: Pt, w: number, tol = hitTolerance()): HitResult | null {
   const a = pts[0];
   // Anchor at 90% of the pane width.
@@ -213,31 +199,6 @@ function fibLevelsHit(drawing: Drawing, pts: Pt[], cursor: Pt, width: number, co
   }
   if (!filled(drawing) || ys.length < 2) return null;
   return inSpan(cursor, g.left, Math.min(...ys), g.right, Math.max(...ys)) ? background() : null;
-}
-
-/** Trend-line family: the hit segment follows the RENDERED extension — a ray
- *  is selectable anywhere it paints, not just between its anchors. Defaults
- *  per kind: ray extends right, extended-line both ways; explicit style flags
- *  override. */
-function extendableLineHit(d: Drawing, pts: Pt[], cursor: Pt, width: number, height: number): HitResult | null {
-  const h = endpointHit(pts, cursor);
-  if (h) return h;
-  const s = d.style;
-  const extL = s.extendLeft ?? (d.kind === "extended-line");
-  const extR = s.extendRight ?? (d.kind === "ray" || d.kind === "extended-line");
-  const [a, b] = pts;
-  let A = a;
-  let B = b;
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const len = Math.hypot(dx, dy);
-  if (len > 1e-6) {
-    const big = (width + height) * 2;
-    if (extR) B = { x: b.x + (dx / len) * big, y: b.y + (dy / len) * big };
-    if (extL) A = { x: a.x - (dx / len) * big, y: a.y - (dy / len) * big };
-  }
-  if (distToSegment(cursor.x, cursor.y, A, B) <= strokeTolerance(s)) return { hit: "body" };
-  return null;
 }
 
 function lineHit(pts: Pt[], cursor: Pt, tol = hitTolerance()): HitResult | null {
@@ -1228,6 +1189,8 @@ function hitTestKindOf(
 ): HitResult | null {
   // Stroked-line kinds get a hit slop that scales with the drawing's width.
   const tol = strokeTolerance(drawing.style);
+  const tool = toolOf(drawing.kind);
+  if (tool) return tool.hit(drawing, pts, cursor, { w: width, h: height, coords, selected });
   switch (drawing.kind) {
     case "horizontal-line":
       return horizontalLineHit(pts, cursor, width, tol);
@@ -1270,13 +1233,6 @@ function hitTestKindOf(
     }
     case "flag-mark":
       return flagMarkHit(pts, cursor);
-    case "trend-line":
-    case "ray":
-    case "extended-line":
-    case "info-line":
-    case "arrow":
-    case "trend-angle":
-      return extendableLineHit(drawing, pts, cursor, width, height);
     case "arrow-marker":
       return lineHit(pts, cursor, tol);
     case "position-forecast":
@@ -1464,4 +1420,5 @@ function hitTestKindOf(
     case "triangle":
       return triangleHit(drawing, pts, cursor, tol);
   }
+  return null;
 }

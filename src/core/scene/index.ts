@@ -8,10 +8,9 @@ import type { Coords } from "../coords";
 import { withLabelContext } from "../labels";
 import type { Drawing } from "../types";
 import type { TableUi } from "../kinds/table";
+import { toolOf } from "../tools";
 import type { Scene, SceneItem } from "./types";
-import {
-  sceneCrossLine, sceneExtendedSegment, sceneHorizontalLine, sceneHorizontalRay, sceneInfoLine, sceneTrendAngle, sceneTrendLine, sceneVerticalLine,
-} from "./lines";
+import { sceneCrossLine, sceneHorizontalLine, sceneHorizontalRay, sceneVerticalLine } from "./lines";
 import { sceneDisjointChannel, sceneFlatTopBottom, sceneParallelChannel } from "./channels";
 import {
   sceneFib, sceneFibChannel, sceneFibCircles, sceneFibExtension, sceneFibSpeedArcs, sceneFibSpeedFan, sceneFibSpiral, sceneFibTimeZone, sceneFibWedge,
@@ -54,8 +53,9 @@ export function sceneOf(d: Drawing, pts: Pt[], c: SceneContext): Scene {
 function buildScene(d: Drawing, pts: Pt[], c: SceneContext): Scene {
   const { w, h, coords, selected } = c;
   const hovered = !!c.hovered;
-  const active = selected || hovered;
   const s = d.style;
+  const tool = toolOf(d.kind);
+  if (tool) return tool.scene(d, pts, { w, h, coords, selected, hovered });
   switch (d.kind) {
     case "horizontal-line":
       return sceneHorizontalLine(pts, selected, w, s);
@@ -63,32 +63,8 @@ function buildScene(d: Drawing, pts: Pt[], c: SceneContext): Scene {
       return sceneVerticalLine(pts, selected, h, s);
     case "cross-line":
       return sceneCrossLine(pts, selected, w, h, s);
-    case "trend-line":
-      // A plain trendline by default, but honour extend flags if a style sets
-      // them (so a trendline toggled to extend renders like a ray/extended-line).
-      return s.extendLeft || s.extendRight
-        ? sceneExtendedSegment(d, pts, selected, w, h, s, !!s.extendLeft, !!s.extendRight, coords, active)
-        : sceneTrendLine(d, pts, selected, w, h, s, coords, active);
     case "horizontal-ray":
       return sceneHorizontalRay(pts, selected, w, s);
-    case "ray":
-      // Extends past p2 by default; flags override (fallback keeps old rays right-extended).
-      return sceneExtendedSegment(d, pts, selected, w, h, s, s.extendLeft ?? false, s.extendRight ?? true, coords, active);
-    case "extended-line":
-      // Extends both ways by default; flags override (fallback keeps old lines both-extended).
-      return sceneExtendedSegment(d, pts, selected, w, h, s, s.extendLeft ?? true, s.extendRight ?? true, coords, active);
-    case "info-line":
-      return sceneInfoLine(d, pts, selected, w, h, s, coords, active);
-    case "trend-angle":
-      return sceneTrendAngle(d, pts, selected, w, h, s, coords, active);
-    case "arrow": {
-      // The arrow = the trend line with rightEnd = Arrow (factory); saves
-      // from before the line-end rows keep that arrow.
-      const as = { ...s, leftEnd: s.leftEnd ?? 0, rightEnd: s.rightEnd ?? 1 };
-      return as.extendLeft || as.extendRight
-        ? sceneExtendedSegment(d, pts, selected, w, h, as, !!as.extendLeft, !!as.extendRight, coords, active)
-        : sceneTrendLine(d, pts, selected, w, h, as, coords, active);
-    }
     case "long-position":
       return scenePosition(d, pts, selected, "long", s, coords);
     case "short-position":

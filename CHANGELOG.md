@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Internal
+
+- One definition per tool (`core/tools/`): its spec, its scene and its hit test in one object, starting with the two-point
+  lines, all drawn by one `edge` block that the channels' lines use too. Looks and hits are unchanged.
+
 ### Added
 
 - Arrow mark left and right (`arrow-mark-left`, `arrow-mark-right`): the up and down marks turned sideways, the tip on

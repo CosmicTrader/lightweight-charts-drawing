@@ -71,6 +71,21 @@ export function strokeTolerance(style: DrawingStyle | undefined): number {
   return Math.max(hitSlop, (style?.width ?? 1) / 2 + 2 + hitSlopExtra());
 }
 
+/** The anchor nearest the cursor within the grab radius (the nearest, not the
+ *  first: with a wide touch radius the anchors of a small drawing overlap). */
+export function endpointHit(pts: Pt[], cursor: Pt): HitResult | null {
+  let best = -1;
+  let bestD = handleHitRadius();
+  for (let i = 0; i < pts.length; i++) {
+    const d = Math.hypot(pts[i].x - cursor.x, pts[i].y - cursor.y);
+    if (d <= bestD && (best < 0 || d < bestD)) {
+      best = i;
+      bestD = d;
+    }
+  }
+  return best < 0 ? null : { hit: "handle", handleIndex: best };
+}
+
 /** Resolve a shape's interior fill from the fill params
  *  (`fillBackground` / `backgroundColor` / `transparency`), falling back to the
  *  legacy stroke-colour @ 0.08 so shapes with no fill params render as before.
