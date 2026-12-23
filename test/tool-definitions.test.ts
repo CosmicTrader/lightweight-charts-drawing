@@ -3,6 +3,10 @@ import type { Time } from "lightweight-charts";
 import { defaultStyleFor, OVERLAY_SPECS, sceneOf, type Drawing, type DrawingKind, type DrawingStyle, type Pt } from "lightweight-charts-drawing";
 import { hitTestKind } from "../src/core/kinds/hit-tests";
 
+const stubCanvas = { getContext: () => ({ measureText: (s: string) => ({ width: s.length * 7 }), font: "" }) };
+(globalThis as { document?: unknown }).document ??= { createElement: () => stubCanvas, addEventListener() {}, removeEventListener() {}, body: {} };
+(globalThis as { getComputedStyle?: unknown }).getComputedStyle ??= () => ({ fontFamily: "sans-serif" });
+
 const W = 800;
 const H = 500;
 const pts: Pt[] = [{ x: 300, y: 250 }, { x: 500, y: 250 }];
