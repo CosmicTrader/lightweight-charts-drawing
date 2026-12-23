@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The date range, the regression trend, the anchored VWAP and the volume profiles find the bars of their span by halving
+  instead of reading every loaded bar on each frame.
+
 ## 0.12.2 (18/12/2026)
 
 ### Fixed
