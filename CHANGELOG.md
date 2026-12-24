@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Changed
+
+- Curve and double curve: the handles between the ends lie on the curve, and dragging one takes the curve with it
+  (`fmt: 2` stores these points). They were control points off the curve, joined to its ends by dashed guides. Moving
+  an end keeps them where they are. Curves saved before keep their shape; the first drag of a handle converts one.
+
 ### Fixed
 
 - What a tool draws can be grabbed: the dashed connecting lines of the ABCD, XABCD, cypher and three drives patterns,
