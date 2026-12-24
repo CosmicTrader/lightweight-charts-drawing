@@ -1826,7 +1826,8 @@ declare type WithId<T> = T & {
     visibility?: IntervalVisibility;
     /** Point-model format version for kinds whose stored-point MEANING changed
      *  without a count change (circle: bbox corners → center + radius point;
-     *  arc: [start, control, end] → [chord start, chord end, bulge]). Absent =
+     *  arc: [start, control, end] → [chord start, chord end, bulge]; curves:
+     *  control points → points the curve passes through). Absent =
      *  pre-change entry that migrateDrawing converts once; 2 = current model. */
     fmt?: number;
     /** Object tree group tag — drawings sharing a tag render under one group
