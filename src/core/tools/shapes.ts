@@ -5,10 +5,10 @@
 import { distToSegment, endpointHit, pointInPolygon, strokeTolerance, type HitResult, type Pt } from "../_shared";
 import { background, filled, grabbedWhenSelected, inBox, onOutline, rectangleHit, sampledHit } from "../kinds/hit-helpers";
 import { rectangleTextLayout } from "../kinds/rectangle-text";
-import { arcSamples, bezierSamples, cubicSamples, sineSamples } from "../kinds/samples";
+import { arcSamples, bezierSamples, cubicSamples, curvePoints, sineSamples } from "../kinds/samples";
 import { rotatedRectCorners } from "../rotated-rect";
 import {
-  sceneArc, sceneCircle, sceneCurve, sceneCyclicLines, sceneDoubleCurve, sceneEllipse, sceneRectangle, sceneRotatedRectangle, sceneSector, sceneSineLine,
+  sceneArc, sceneCircle, sceneCurve, sceneCyclicLines, sceneEllipse, sceneRectangle, sceneRotatedRectangle, sceneSector, sceneSineLine,
   sceneTimeCycles, sceneTriangle,
 } from "../scene/shapes";
 import type { Drawing } from "../types";
@@ -84,6 +84,14 @@ function rotatedRectHit(drawing: Drawing, pts: Pt[], cursor: Pt, tol: number): H
   if (h) return h;
   if (onOutline(cursor, corners, tol)) return { hit: "body" };
   return filled(drawing) && pointInPolygon(cursor.x, cursor.y, corners) ? background() : null;
+}
+
+/** Curve and double curve: the handles, then the stroke with its extensions. */
+function curveHit(drawing: Drawing, pts: Pt[], cursor: Pt): HitResult | null {
+  const { controls, handles } = curvePoints(drawing.fmt, pts);
+  const { extendLeft, extendRight } = drawing.style;
+  const samples = controls.length === 4 ? cubicSamples : bezierSamples;
+  return sampledHit(samples(controls, !!extendLeft, !!extendRight), handles, cursor, strokeTolerance(drawing.style));
 }
 
 function triangleHit(drawing: Drawing, pts: Pt[], cursor: Pt, tol: number): HitResult | null {
@@ -189,13 +197,13 @@ export const SHAPE_TOOLS = {
   },
   curve: {
     spec: { kind: "curve", pointCount: 2, preview: "line", isBbox: false, defaults: { width: 2, fillBackground: false, backgroundColor: "#2962ff", transparency: 50 } },
-    scene: (d, pts, { selected }) => sceneCurve(pts, selected, d.style),
-    hit: (d, pts, cursor) => sampledHit(bezierSamples(pts, !!d.style.extendLeft, !!d.style.extendRight), pts, cursor, strokeTolerance(d.style)),
+    scene: (d, pts, { selected }) => sceneCurve(d, pts, selected, d.style),
+    hit: curveHit,
   },
   "double-curve": {
     spec: { kind: "double-curve", pointCount: 2, preview: "line", isBbox: false, defaults: { color: "#673ab7", width: 2, fillBackground: false, backgroundColor: "#673ab7", transparency: 80 } },
-    scene: (d, pts, { selected }) => sceneDoubleCurve(pts, selected, d.style),
-    hit: (d, pts, cursor) => sampledHit(cubicSamples(pts, !!d.style.extendLeft, !!d.style.extendRight), pts, cursor, strokeTolerance(d.style)),
+    scene: (d, pts, { selected }) => sceneCurve(d, pts, selected, d.style),
+    hit: curveHit,
   },
   sector: {
     spec: { kind: "sector", pointCount: 3, preview: "line", isBbox: false, defaults: { color: "#9c9c9c", width: 2, fillBackground: true, transparency: 80, sectorColor1: "#2962ff", sectorColor2: "#9c27b0" } },

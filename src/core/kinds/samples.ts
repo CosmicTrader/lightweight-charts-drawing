@@ -65,6 +65,30 @@ export function bezierSamples(pts: Pt[], extendLeft = false, extendRight = false
   return out;
 }
 
+/** The points a curve or a double curve is bent by (Bezier controls, its ends included) and the points shown as its
+ *  handles, which all lie on it. fmt 2 stores the handles: a curve's middle point is where it passes at t = 1/2, a
+ *  double curve's two where it passes at t = 1/3 and 2/3. Older entries store the controls themselves, off the curve.
+ *  With only the two ends (while it is being placed) it is straight. */
+export function curvePoints(fmt: number | undefined, pts: Pt[]): { controls: Pt[]; handles: Pt[] } {
+  const mix = (...f: number[]): Pt => ({
+    x: f.reduce((s, k, i) => s + k * pts[i].x, 0),
+    y: f.reduce((s, k, i) => s + k * pts[i].y, 0),
+  });
+  const a = pts[0];
+  const b = pts[pts.length - 1];
+  if (pts.length === 3) {
+    return fmt === 2
+      ? { controls: [a, mix(-1 / 2, 2, -1 / 2), b], handles: pts }
+      : { controls: pts, handles: [a, mix(1 / 4, 1 / 2, 1 / 4), b] };
+  }
+  if (pts.length === 4) {
+    return fmt === 2
+      ? { controls: [a, mix(-5 / 6, 3, -3 / 2, 1 / 3), mix(1 / 3, -3 / 2, 3, -5 / 6), b], handles: pts }
+      : { controls: pts, handles: [a, mix(8 / 27, 12 / 27, 6 / 27, 1 / 27), mix(1 / 27, 6 / 27, 12 / 27, 8 / 27), b] };
+  }
+  return { controls: [a, mix(1 / 2, 1 / 2), b], handles: pts };
+}
+
 /** Arc geometry: the arc is the 60° cap of a circle of radius = chord length,
  *  drawn in the chord's rotated frame and scaled vertically so the cap height
  *  equals the bulge point's perpendicular distance from the chord. Returns

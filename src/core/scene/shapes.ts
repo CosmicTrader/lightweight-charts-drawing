@@ -5,7 +5,7 @@
  */
 import { bboxCorners, dashFor, fillStyle, HIT_TOLERANCE, type Pt } from "../_shared";
 import type { Drawing, DrawingStyle } from "../types";
-import { arcSamples, bezierSamples, cubicSamples, rectEdgeMidpoints, sineSamples } from "../kinds/samples";
+import { arcSamples, bezierSamples, cubicSamples, curvePoints, rectEdgeMidpoints, sineSamples } from "../kinds/samples";
 import { rectangleTextLayout } from "../kinds/rectangle-text";
 import { rotatedRectCorners } from "../rotated-rect";
 import type { Scene, SceneItem } from "./types";
@@ -170,51 +170,22 @@ export function sceneArc(pts: Pt[], selected: boolean, s: DrawingStyle): Scene {
   ];
 }
 
-/** Sampled curve (fill to the chord, stroke, end arrows) + the control
- *  guides when selected. `controls` = [end, control] pairs. */
-function curveScene(pts: Pt[], selected: boolean, s: DrawingStyle, stroke: Pt[], base: Pt[], controls: [Pt, Pt][]): Scene {
+/** Curve and double curve: the fill to the chord, the stroke, the end arrows, and when selected the handles, all of
+ *  them on the curve (curvePoints). */
+export function sceneCurve(d: Drawing, pts: Pt[], selected: boolean, s: DrawingStyle): Scene {
+  const { controls, handles } = curvePoints(d.fmt, pts);
+  const samples = controls.length === 4 ? cubicSamples : bezierSamples;
+  const stroke = samples(controls, !!s.extendLeft, !!s.extendRight);
+  // Fill closes the UNEXTENDED curve back to its chord.
+  const base = s.extendLeft || s.extendRight ? samples(controls) : stroke;
   const out: Scene = [];
   if (s.fillBackground) {
     const f = fillStyle(s);
     out.push({ t: "path", d: pathOf(base) + " Z", fill: f.fill, fillOpacity: f.fillOpacity, stroke: "none" });
   }
   out.push({ t: "path", d: pathOf(stroke), fill: "none", stroke: s.color, strokeWidth: s.width, dash: dashFor(s), cap: "round" });
-  out.push(...curveEndArrowItems(base, s));
-  if (selected) {
-    for (const [e, c] of controls) out.push({ t: "line", a: e, b: c, stroke: s.color, strokeOpacity: 0.3, dash: "3 3" });
-    out.push({ t: "anchors", pts });
-  }
+  out.push(...curveEndArrowItems(base, s), ...anchorsIf(selected, handles));
   return out;
-}
-
-export function sceneCurve(pts: Pt[], selected: boolean, s: DrawingStyle): Scene {
-  // Placement preview hands 2 points (the control is derived at commit) —
-  // degrade to a straight chord via a midpoint control.
-  const full: Pt[] = pts.length >= 3
-    ? pts
-    : [pts[0], { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 }, pts[1]];
-  const [a, ctrl, b] = full;
-  const stroke = bezierSamples(full, !!s.extendLeft, !!s.extendRight);
-  // Fill closes the UNEXTENDED curve back to its chord.
-  const base = s.extendLeft || s.extendRight ? bezierSamples(full) : stroke;
-  return curveScene(pts, selected, s, stroke, base, [[a, ctrl], [b, ctrl]]);
-}
-
-export function sceneDoubleCurve(pts: Pt[], selected: boolean, s: DrawingStyle): Scene {
-  // Placement preview hands 2 points (controls derive at commit) — degrade to
-  // a straight chord via controls at the thirds.
-  const full: Pt[] = pts.length >= 4
-    ? pts
-    : [
-        pts[0],
-        { x: pts[0].x + (pts[1].x - pts[0].x) / 3, y: pts[0].y + (pts[1].y - pts[0].y) / 3 },
-        { x: pts[0].x + ((pts[1].x - pts[0].x) * 2) / 3, y: pts[0].y + ((pts[1].y - pts[0].y) * 2) / 3 },
-        pts[1],
-      ];
-  const [a, c1, c2, b] = full;
-  const stroke = cubicSamples(full, !!s.extendLeft, !!s.extendRight);
-  const base = s.extendLeft || s.extendRight ? cubicSamples(full) : stroke;
-  return curveScene(pts, selected, s, stroke, base, [[a, c1], [b, c2]]);
 }
 
 /** Sector: radial gradient wedge from p0 with radius |p0 p1|, from the

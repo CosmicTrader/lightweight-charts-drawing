@@ -80,7 +80,7 @@ The number of points is in [tools.md](tools.md) ("Points"). What each point mean
 | `ellipse` | the two ends of one axis, a point on the other axis |
 | `rotated-rectangle` (`fmt: 2`) | centre line start, end, a point at the half-width |
 | `arc` (`fmt: 2`) | chord start, chord end, bulge point |
-| `curve` / `double-curve` | start, control point(s), end (placed with 2 clicks; the controls are derived) |
+| `curve` / `double-curve` (`fmt: 2`) | start, the point(s) the curve passes through (halfway; at the thirds), end (placed with 2 clicks; the points between are derived). Without `fmt`: the Bezier control point(s) instead |
 | `parallel-channel` | first line start, end; third point = the channel offset **at the first point's time** |
 | `pitchfork` family | pivot, then the two ends of the base |
 | `long-position` / `short-position` | entry, close point (time = box end, price = entry); stop / target are `style.stopLevel` / `style.profitLevel` price offsets |
@@ -89,7 +89,7 @@ The number of points is in [tools.md](tools.md) ("Points"). What each point mean
 | patterns and Elliott waves | the vertices in order (count fixed per tool) |
 | `polyline`, `path`, `brush`, `highlighter`, `ghost-feed` | 2 or more vertices |
 
-When a tool needs data computed at placement (position box size, curve controls, Gann square
+When a tool needs data computed at placement (position box size, curve middle points, Gann square
 ratio, bar-pattern snapshot, trend angle, ghost-feed seed), build it from clicks with
 `finishPlacement` (see [code-api.md](code-api.md)) instead of writing the points by hand.
 

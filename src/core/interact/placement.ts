@@ -144,19 +144,19 @@ export function buildNewDrawing(
     case "ellipse":
       return { kind, points: [pts[0], pts[1], pts[2]] } as NewDrawing;
     case "curve": {
-      // 2 clicks: the control point is auto-derived (midpoint; the
-      // placement path then offsets it perpendicular in screen space) and
-      // stays draggable as the middle anchor.
+      // 2 clicks: the middle point, which the curve passes through (fmt 2), is
+      // derived (midpoint; the placement path then offsets it perpendicular in
+      // screen space) and stays draggable.
       const mid = { time: ((Number(pts[0].time) + Number(pts[1].time)) / 2) as unknown as Time, price: (pts[0].price + pts[1].price) / 2 };
-      return { kind, points: [pts[0], mid, pts[1]] } as NewDrawing;
+      return { kind, points: [pts[0], mid, pts[1]], fmt: 2 } as NewDrawing;
     }
     case "double-curve": {
-      // 2 clicks: both cubic controls auto-derived at the thirds; the
-      // placement path offsets them perpendicular in screen space.
+      // 2 clicks: the two points it passes through (fmt 2) derived at the
+      // thirds; the placement path offsets them perpendicular in screen space.
       const t0 = Number(pts[0].time), t1 = Number(pts[1].time);
       const c1 = { time: (t0 + (t1 - t0) / 3) as unknown as Time, price: pts[0].price + (pts[1].price - pts[0].price) / 3 };
       const c2 = { time: (t0 + ((t1 - t0) * 2) / 3) as unknown as Time, price: pts[0].price + ((pts[1].price - pts[0].price) * 2) / 3 };
-      return { kind, points: [pts[0], c1, c2, pts[1]] } as NewDrawing;
+      return { kind, points: [pts[0], c1, c2, pts[1]], fmt: 2 } as NewDrawing;
     }
     case "abcd-pattern":
     case "xabcd-pattern":
@@ -268,8 +268,9 @@ export function enrichGhostFeed(
   } as import("../types").NewDrawing;
 }
 
-/** Offset a curve's auto-derived control point(s) perpendicular to the chord
- *  in screen space (0.15 x chord length). */
+/** Offset a curve's derived point(s) perpendicular to the chord in screen
+ *  space: 0.075 x chord length for a curve, 0.1 for a double curve, which is
+ *  what a control point at 0.15 bends each by. */
 export function enrichCurvePlacement(
   placed: import("../types").NewDrawing,
   coords: Coords,
@@ -282,9 +283,9 @@ export function enrichCurvePlacement(
   if (!a || !b) return placed;
   const dx = b.x - a.x;
   const dy = b.y - a.y;
-  const len = Math.hypot(dx, dy) || 1;
-  const px = (-dy / len) * len * 0.15;
-  const py = (dx / len) * len * 0.15;
+  const bow = placed.kind === "curve" ? 0.075 : 0.1;
+  const px = -dy * bow;
+  const py = dx * bow;
   const bend = (t: number): DataPoint | null =>
     unproject(coords, { x: a.x + dx * t + px, y: a.y + dy * t + py });
   if (placed.kind === "curve") {
@@ -353,8 +354,8 @@ export function finishPlacement(
   // Position tool: one click creates the whole 1:1 box — stop = profit
   // = 20% of the visible price range, close point a span forward.
   if ((kind === "long-position" || kind === "short-position") && coords) placed = enrichPositionPlacement(placed, kind, coords, pane.w, pane.h);
-  // Curves: the auto-derived control point(s) bow perpendicular to the
-  // chord in screen space (0.15 x chord length).
+  // Curves: the derived point(s) bow perpendicular to the chord in screen
+  // space.
   if ((kind === "curve" || kind === "double-curve") && coords) placed = enrichCurvePlacement(placed, coords);
   // Gann square: a screen square at this zoom.
   if (kind === "gann-square" && coords) placed = snapGannSquare(placed, coords);

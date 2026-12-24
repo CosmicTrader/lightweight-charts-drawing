@@ -12,6 +12,7 @@ import { findOverlaySpec } from "../specs";
 import { positionLevels } from "../kinds/position";
 import { signpostLayout, signpostPositionAtY } from "../kinds/signpost";
 import { distributeSizes, tableColWidths, tableEdgeOf, tableMinColWidth, tableMinRowHeight, tableRowHeights } from "../kinds/table";
+import { curvePoints } from "../kinds/samples";
 import { drawingImage, IMAGE_ANCHOR_DIRS } from "../kinds/images";
 import { projectPoint, replaceDrawingPoints, screenAngleDeg, translateDrawing, unproject } from "./project";
 import { ellipseAnchorDrag, lockAxisDelta, shiftAnchorDrag } from "./shift";
@@ -217,6 +218,18 @@ function keepTimesOnSameBars(coords: Coords, start: Drawing, d: Drawing | null):
   return changed ? ({ ...d, points: pts } as Drawing) : d;
 }
 
+/** The first drag of a handle of a curve saved with its control point(s) (before fmt 2) stores the points it passes
+ *  through instead: from then on the curve goes where the handle is put, and moving an end leaves the others. */
+function onTheCurve(state: DragState, coords: Coords): DragState {
+  const d = state.start;
+  if ((d.kind !== "curve" && d.kind !== "double-curve") || d.fmt === 2 || state.mode.hit !== "handle") return state;
+  const { handles } = curvePoints(d.fmt, state.startScreen);
+  const last = handles.length - 1;
+  const points = handles.map((p, i) => (i === 0 || i === last ? d.points[i] : unproject(coords, p)));
+  if (points.some((p) => !p)) return state;
+  return { ...state, start: { ...replaceDrawingPoints(d, points as DataPoint[]), fmt: 2 }, startScreen: handles };
+}
+
 function dragged(
   state: DragState,
   cursor: Pt,
@@ -225,6 +238,7 @@ function dragged(
   constrain: boolean,
 ): Drawing | null {
   const spec = findOverlaySpec(state.start.kind);
+  state = onTheCurve(state, coords);
   // Shift on ANCHOR drags: the per-tool rules (./shift). Most adjust the
   // cursor the anchor path below applies; a few rewrite the drawing.
   if (constrain && state.mode.hit === "handle") {
