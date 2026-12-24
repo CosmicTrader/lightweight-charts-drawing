@@ -75,7 +75,7 @@ describe.each(cases.map(([kind, d]) => ({ name: `${kind}, ${d.fmt === 2 ? "new" 
       expect(handles[i]).toEqual(to);
       expect(away(to, line)).toBeLessThan(0.5);
       expect(line[0]).toEqual(screen(d)[0]);
-      expect(line.at(-1)).toEqual(screen(d).at(-1));
+      expect(line[line.length - 1]).toEqual(screen(d)[d.points.length - 1]);
     }
   });
 
